@@ -1,0 +1,2525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BrewLog</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.cdnfonts.com/css/splithigh" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { font-size: 20px; }
+
+    :root {
+      --bg:          #ECE3D6;
+      --bg2:         #E0D5C2;
+      --surface:     #FEFAF6;
+      --surface2:    #F7F1E8;
+      --border:      rgba(140,100,60,0.11);
+      --border2:     rgba(140,100,60,0.20);
+      --glass:       rgba(255,252,247,0.90);
+
+      --txt:         #1A1410;
+      --txt2:        #62524A;
+      --txt3:        #9A8878;
+
+      --brew:        #BF6038;
+      --brew2:       #DF7E56;
+      --brew-bg:     #FAEDE5;
+      --brew-glow:   rgba(191,96,56,0.22);
+      --cafe:        #2C6650;
+      --cafe2:       #488A6C;
+      --cafe-bg:     #E6F1EC;
+      --kicks:       #3856A8;
+      --kicks2:      #5678C8;
+      --kicks-bg:    #E8EFF9;
+      --saved:       #B63868;
+      --saved2:      #D65E8E;
+      --saved-bg:    #F9EBF2;
+      --comm:        #6638A0;
+      --comm2:       #8658BE;
+      --comm-bg:     #EFE9F8;
+
+      --gold:        #D08C18;
+      --danger:      #C82020;
+      --success:     #287A48;
+
+      --accent:      #BF6038;
+      --accent-bg:   #FAEDE5;
+
+      --r-sm:    8px;
+      --r-md:    13px;
+      --r-lg:    18px;
+      --r-xl:    22px;
+      --r-2xl:   30px;
+      --r-pill:  9999px;
+
+      --shadow-xs: 0 1px 4px rgba(50,25,0,0.05);
+      --shadow-sm: 0 2px 16px rgba(50,25,0,0.07), 0 1px 3px rgba(50,25,0,0.03);
+      --shadow-md: 0 8px 32px rgba(50,25,0,0.10), 0 2px 8px rgba(50,25,0,0.05);
+      --shadow-lg: 0 18px 60px rgba(50,25,0,0.14), 0 4px 16px rgba(50,25,0,0.07);
+
+      --font-display: 'Splithigh', Georgia, serif;
+      --font-body:    'Splithigh', Georgia, serif;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background:
+        radial-gradient(ellipse 80% 55% at 12% 8%,  rgba(191,96,56,0.11) 0%, transparent 54%),
+        radial-gradient(ellipse 65% 50% at 90% 90%,  rgba(44,102,80,0.08) 0%, transparent 50%),
+        radial-gradient(ellipse 50% 70% at 50% 50%, rgba(255,248,238,0.5) 0%, transparent 65%),
+        var(--bg);
+      background-attachment: fixed;
+      color: var(--txt);
+      font-size: 1rem;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    /* Grain texture overlay */
+    body::after {
+      content: ''; position: fixed; inset: 0;
+      pointer-events: none; z-index: 9999;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='250' height='250'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='250' height='250' filter='url(%23n)'/%3E%3C/svg%3E");
+      opacity: 0.038;
+    }
+
+    /* ══════════════════════════════════════
+       AUTH SCREEN
+    ══════════════════════════════════════ */
+    #auth-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background:
+        radial-gradient(ellipse 70% 55% at 18% 82%, rgba(191,96,56,0.28) 0%, transparent 48%),
+        radial-gradient(ellipse 55% 45% at 82% 18%, rgba(44,102,80,0.18) 0%, transparent 44%),
+        radial-gradient(ellipse 60% 60% at 55% 55%, rgba(102,56,160,0.08) 0%, transparent 55%),
+        linear-gradient(158deg, #F0E8DC 0%, #E8D8C4 45%, #E2D0BC 100%);
+      background-attachment: fixed;
+    }
+
+    .auth-wrap { width: 100%; max-width: 420px; }
+
+    .auth-logo {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .auth-logo-cup {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 76px; height: 76px;
+      background: linear-gradient(145deg, var(--brew2), var(--brew));
+      border-radius: 24px;
+      font-size: 2.3rem;
+      margin-bottom: 1.1rem;
+      box-shadow: 0 12px 36px var(--brew-glow), 0 3px 10px rgba(0,0,0,0.08);
+    }
+    .auth-logo h1 {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      color: var(--txt);
+      line-height: 1.1;
+      margin-bottom: 0.5rem;
+    }
+    .auth-logo h1 span { color: var(--brew); }
+    .auth-logo p { font-size: 0.95rem; color: var(--txt3); letter-spacing: 0.01em; }
+
+    .auth-card {
+      background: rgba(255,252,247,0.92);
+      backdrop-filter: blur(28px) saturate(1.5);
+      -webkit-backdrop-filter: blur(28px) saturate(1.5);
+      border-radius: var(--r-2xl);
+      padding: 2.25rem;
+      box-shadow: 0 8px 48px rgba(50,25,0,0.16), 0 2px 8px rgba(50,25,0,0.06), inset 0 1px 0 rgba(255,255,255,0.95);
+      border: 1px solid rgba(255,255,255,0.7);
+    }
+
+    .auth-toggle {
+      display: flex;
+      background: var(--bg2);
+      border-radius: var(--r-pill);
+      padding: 4px;
+      margin-bottom: 2rem;
+    }
+    .auth-tab {
+      flex: 1; padding: 0.5rem; border: none;
+      border-radius: var(--r-pill);
+      background: transparent;
+      font-family: var(--font-body); font-size: 0.88rem; font-weight: 700;
+      color: var(--txt3); cursor: pointer; transition: all 0.2s;
+    }
+    .auth-tab.active {
+      background: var(--surface);
+      color: var(--txt);
+      box-shadow: 0 1px 5px rgba(0,0,0,0.10);
+    }
+
+    .auth-form { display: none; }
+    .auth-form.active { display: block; }
+
+    .auth-field {
+      display: flex; flex-direction: column; gap: 0.38rem;
+      margin-bottom: 1rem;
+    }
+    .auth-field label {
+      font-size: 0.84rem; font-weight: 700;
+      color: var(--txt2); text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .auth-field input {
+      padding: 0.78rem 1rem;
+      background: var(--surface);
+      border: 1.5px solid var(--border2);
+      border-radius: var(--r-md);
+      font-family: var(--font-body); font-size: 1rem; color: var(--txt);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      width: 100%;
+    }
+    .auth-field input:focus {
+      outline: none; border-color: var(--brew);
+      box-shadow: 0 0 0 3px var(--brew-glow);
+    }
+
+    .auth-error {
+      background: #FDE8E8; border: 1px solid rgba(208,48,48,0.22);
+      border-radius: var(--r-md); padding: 0.65rem 0.9rem;
+      font-size: 0.83rem; color: var(--danger);
+      margin-bottom: 1rem; display: none;
+    }
+    .auth-error.show { display: block; }
+
+    .auth-submit {
+      width: 100%; padding: 0.85rem; margin-top: 0.5rem;
+      background: linear-gradient(145deg, var(--brew2), var(--brew));
+      color: white; border: none; border-radius: var(--r-pill);
+      font-family: var(--font-body); font-size: 1rem; font-weight: 700;
+      cursor: pointer; letter-spacing: 0.02em;
+      box-shadow: 0 4px 16px var(--brew-glow);
+      transition: all 0.2s; display: flex; align-items: center; justify-content: center;
+    }
+    .auth-submit:hover { filter: brightness(1.06); box-shadow: 0 6px 22px var(--brew-glow); transform: translateY(-1px); }
+    .auth-submit:active { transform: scale(0.98); }
+    .auth-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .auth-note {
+      text-align: center; margin-top: 1.25rem;
+      font-size: 0.9rem; color: var(--txt3);
+    }
+
+    /* ══════════════════════════════════════
+       APP SCREEN
+    ══════════════════════════════════════ */
+    #app-screen { display: none; min-height: 100vh; }
+
+    /* ── HEADER ── */
+    .app-header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255,252,247,0.84);
+      backdrop-filter: blur(22px) saturate(1.4);
+      -webkit-backdrop-filter: blur(22px) saturate(1.4);
+      border-bottom: 1px solid rgba(140,100,60,0.10);
+      box-shadow: 0 1px 22px rgba(50,25,0,0.07);
+    }
+
+    .header-top {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      padding: 0.7rem 1.75rem; gap: 1rem;
+    }
+
+    .app-logo {
+      display: flex; align-items: center;
+      gap: 0.55rem; flex-shrink: 0; text-decoration: none;
+    }
+    .app-logo-mark {
+      width: 34px; height: 34px;
+      background: linear-gradient(145deg, var(--brew2), var(--brew));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.05rem;
+      box-shadow: 0 3px 10px var(--brew-glow);
+    }
+    .app-logo-name {
+      font-family: var(--font-display);
+      font-size: 0.9rem; font-weight: 400;
+      letter-spacing: 0.04em; color: var(--txt);
+    }
+    .app-logo-name span { color: var(--brew); }
+
+    .header-right {
+      display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;
+    }
+
+    /* Music player */
+    .music-strip {
+      display: flex; align-items: center; gap: 0.45rem;
+      position: relative;
+      background: rgba(255,252,247,0.78);
+      border: 1px solid var(--border2);
+      border-radius: var(--r-pill);
+      padding: 0.3rem 0.8rem 0.3rem 0.55rem;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .music-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--txt3); flex-shrink: 0; transition: background 0.3s;
+    }
+    .music-dot.live { background: #20B04E; box-shadow: 0 0 6px rgba(32,176,78,0.5); }
+
+    /* Waveform */
+    .waveform {
+      display: none; align-items: center; gap: 2px; height: 14px;
+    }
+    .wb {
+      width: 3px; border-radius: 2px;
+      background: var(--brew); transform-origin: center;
+      animation: wbanim 0.9s ease-in-out infinite;
+    }
+    .wb:nth-child(1) { height:  5px; animation-delay: 0s; }
+    .wb:nth-child(2) { height: 12px; animation-delay: 0.14s; }
+    .wb:nth-child(3) { height:  8px; animation-delay: 0.28s; }
+    .wb:nth-child(4) { height: 12px; animation-delay: 0.42s; }
+    .wb:nth-child(5) { height:  5px; animation-delay: 0.56s; }
+    @keyframes wbanim {
+      0%,100% { transform: scaleY(0.35); opacity: 0.55; }
+      50%     { transform: scaleY(1);    opacity: 1; }
+    }
+
+    .music-track-name {
+      font-size: 0.85rem; font-weight: 600; color: var(--txt2);
+      max-width: 110px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .music-btns { display: flex; }
+    .music-btn {
+      background: none; border: none; cursor: pointer;
+      color: var(--txt2); font-size: 0.85rem;
+      padding: 0.2rem 0.28rem; border-radius: 5px; line-height: 1;
+      transition: color 0.13s, background 0.13s;
+    }
+    .music-btn:hover { background: var(--border2); color: var(--txt); }
+    input[type=range].vol-slider {
+      width: 58px; height: 3px; cursor: pointer;
+      accent-color: var(--brew); border: none;
+      background: var(--border2); border-radius: 2px; padding: 0;
+    }
+    .music-status-dot {
+      font-size: 0.68rem; color: var(--txt3); flex-shrink: 0;
+    }
+
+    /* User chip */
+    .user-chip {
+      display: flex; align-items: center; gap: 0.45rem;
+      background: rgba(255,252,247,0.78);
+      border: 1px solid var(--border2);
+      border-radius: var(--r-pill);
+      padding: 0.28rem 0.8rem 0.28rem 0.32rem;
+      box-shadow: var(--shadow-xs);
+    }
+    .user-avatar {
+      width: 26px; height: 26px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem; font-weight: 800; color: white; flex-shrink: 0;
+    }
+    .user-name {
+      font-size: 0.88rem; font-weight: 700; color: var(--txt2);
+      max-width: 80px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .btn-logout {
+      background: none; border: 1px solid var(--border2);
+      border-radius: var(--r-pill); padding: 0.32rem 0.75rem;
+      font-family: var(--font-body); font-size: 0.88rem; font-weight: 600;
+      color: var(--txt3); cursor: pointer; transition: all 0.15s;
+    }
+    .btn-logout:hover { border-color: var(--danger); color: var(--danger); }
+
+    /* Tab bar - pill style */
+    .tab-bar {
+      display: flex; padding: 0.42rem 1.5rem;
+      overflow-x: auto; scrollbar-width: none;
+      gap: 0.15rem;
+      border-top: 1px solid var(--border);
+    }
+    .tab-bar::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      display: flex; align-items: center; gap: 0.3rem;
+      padding: 0.48rem 1.05rem;
+      border: none; background: transparent;
+      font-family: var(--font-body); font-size: 0.92rem; font-weight: 600;
+      color: var(--txt3); cursor: pointer;
+      border-radius: var(--r-pill);
+      white-space: nowrap; transition: all 0.18s;
+    }
+    .tab-btn:hover { color: var(--txt2); background: rgba(0,0,0,0.04); }
+    .tab-btn[data-tab="brew"].active      { color: var(--brew);  background: var(--brew-bg);  box-shadow: 0 1px 6px var(--brew-glow); }
+    .tab-btn[data-tab="cafes"].active     { color: var(--cafe);  background: var(--cafe-bg);  }
+    .tab-btn[data-tab="releases"].active  { color: var(--kicks); background: var(--kicks-bg); }
+    .tab-btn[data-tab="saved"].active     { color: var(--saved); background: var(--saved-bg); }
+    .tab-btn[data-tab="community"].active { color: var(--comm);  background: var(--comm-bg);  }
+
+    /* ── PANELS ── */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: panelIn 0.22s ease; }
+    @keyframes panelIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+    .panel-wrap    { max-width: 1080px; margin: 0 auto; padding: 2.25rem 1.75rem 5rem; }
+    .panel-wrap-sm { max-width: 760px;  margin: 0 auto; padding: 2.25rem 1.75rem 5rem; }
+
+    .panel-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1.5rem; align-items: start;
+    }
+    .panel-col { display: flex; flex-direction: column; gap: 1.5rem; }
+
+    /* Section header */
+    .sec-head {
+      display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.75rem;
+    }
+    .sec-head h2 {
+      font-family: var(--font-display);
+      font-size: 1.7rem; font-weight: 400;
+      letter-spacing: 0.03em; color: var(--txt); flex: 1;
+    }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--surface);
+      border-radius: var(--r-2xl);
+      padding: 1.65rem;
+      box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255,255,255,0.85);
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent 0%, rgba(191,120,80,0.20) 30%, rgba(191,120,80,0.32) 50%, rgba(191,120,80,0.20) 70%, transparent 100%);
+      border-radius: var(--r-2xl) var(--r-2xl) 0 0;
+    }
+
+    .card-label {
+      font-size: 0.8rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.09em;
+      color: var(--txt3); margin-bottom: 1.25rem;
+      display: flex; align-items: center; gap: 0.75rem;
+    }
+    .card-label::after { content:''; flex:1; height:1px; background:var(--border); }
+
+    /* ── BREW PILLS ── */
+    .brew-pill-row {
+      display: flex; gap: 0.4rem;
+      overflow-x: auto; scrollbar-width: none;
+      margin-bottom: 1.4rem; padding-bottom: 2px;
+    }
+    .brew-pill-row::-webkit-scrollbar { display: none; }
+
+    .brew-pill {
+      display: flex; align-items: center; gap: 0.3rem;
+      padding: 0.42rem 0.85rem;
+      border: 1.5px solid var(--border2);
+      border-radius: var(--r-pill);
+      background: var(--surface2);
+      color: var(--txt2);
+      font-family: var(--font-body); font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap; transition: all 0.16s;
+    }
+    .brew-pill:hover { border-color: var(--brew); color: var(--brew); background: var(--brew-bg); }
+    .brew-pill.active {
+      background: var(--brew); border-color: var(--brew); color: white;
+      box-shadow: 0 3px 10px var(--brew-glow);
+    }
+
+    /* ── BREW SETTINGS ── */
+    .brew-settings {
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      gap: 0.75rem; margin-bottom: 1.5rem;
+    }
+    .field { display: flex; flex-direction: column; gap: 0.35rem; }
+    .field label {
+      font-size: 0.8rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.07em; color: var(--txt3);
+    }
+    .field input, .field select {
+      padding: 0.6rem 0.85rem;
+      background: var(--surface2); border: 1.5px solid var(--border2);
+      border-radius: var(--r-md); color: var(--txt);
+      font-family: var(--font-body); font-size: 0.88rem; font-weight: 500;
+      transition: border-color 0.18s, box-shadow 0.18s; width: 100%;
+    }
+    .field input:focus, .field select:focus {
+      outline: none; border-color: var(--brew);
+      box-shadow: 0 0 0 3px var(--brew-glow); background: var(--surface);
+    }
+    .field select option { background: var(--surface); }
+
+    /* ── CIRCULAR TIMER RING ── */
+    .timer-ring-wrap {
+      position: relative;
+      width: 224px; height: 224px;
+      margin: 0.5rem auto 1.75rem;
+    }
+    .timer-ring-svg {
+      width: 100%; height: 100%;
+      transform: rotate(-90deg);
+      overflow: visible;
+    }
+    .ring-track {
+      fill: none; stroke: var(--bg2);
+      stroke-width: 7; stroke-linecap: round;
+    }
+    .ring-fill {
+      fill: none; stroke: url(#ring-gradient);
+      stroke-width: 7; stroke-linecap: round;
+      stroke-dasharray: 534.07;
+      stroke-dashoffset: 534.07;
+      filter: drop-shadow(0 0 8px var(--brew-glow));
+    }
+    .ring-fill.running { animation: ring-pulse 2.8s ease-in-out infinite; }
+    .ring-fill.done    { stroke: var(--cafe); filter: drop-shadow(0 0 8px rgba(44,102,80,0.3)); animation: none; }
+
+    @keyframes ring-pulse {
+      0%,100% { filter: drop-shadow(0 0 6px var(--brew-glow)); }
+      50%      { filter: drop-shadow(0 0 16px rgba(191,96,56,0.40)); }
+    }
+
+    .timer-ring-inner {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center; width: 72%;
+    }
+
+    #timer-time {
+      font-family: var(--font-display);
+      font-size: 3rem; font-weight: 400;
+      letter-spacing: 0.02em;
+      color: var(--txt); line-height: 1;
+      margin-bottom: 0.3rem;
+      transition: color 0.4s;
+    }
+    #timer-time.running { color: var(--brew); }
+    #timer-time.done    { color: var(--cafe); }
+
+    #timer-status {
+      font-size: 0.9rem; color: var(--txt3); font-weight: 500;
+      min-height: 1.2em;
+    }
+
+    .timer-btns { display: flex; gap: 0.75rem; justify-content: center; }
+
+    /* ── SAVE FORM ── */
+    .save-field { margin-bottom: 0.9rem; }
+    .save-field label {
+      display: block; font-size: 0.7rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.09em;
+      color: var(--txt3); margin-bottom: 0.38rem;
+    }
+    .save-field input, .save-field textarea {
+      width: 100%; padding: 0.65rem 0.9rem;
+      background: var(--surface2); border: 1.5px solid var(--border2);
+      border-radius: var(--r-md); color: var(--txt);
+      font-family: var(--font-body); font-size: 0.88rem; font-weight: 500;
+      transition: border-color 0.18s, box-shadow 0.18s;
+    }
+    .save-field input:focus, .save-field textarea:focus {
+      outline: none; border-color: var(--brew);
+      box-shadow: 0 0 0 3px var(--brew-glow); background: var(--surface);
+    }
+    .save-field textarea { resize: vertical; min-height: 72px; }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.62rem 1.35rem; border: none;
+      border-radius: var(--r-pill);
+      font-family: var(--font-body); font-size: 0.87rem; font-weight: 700;
+      cursor: pointer; transition: all 0.16s; text-decoration: none;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-brew  { background: linear-gradient(145deg, var(--brew2), var(--brew)); color: white; box-shadow: 0 3px 14px var(--brew-glow); }
+    .btn-brew:hover { filter: brightness(1.07); box-shadow: 0 6px 22px var(--brew-glow); transform: translateY(-1px); }
+    .btn-cafe  { background: linear-gradient(145deg, var(--cafe2), var(--cafe)); color: white; box-shadow: 0 3px 10px rgba(44,102,80,0.25); }
+    .btn-cafe:hover  { filter: brightness(1.07); transform: translateY(-1px); }
+    .btn-kicks { background: linear-gradient(145deg, var(--kicks2), var(--kicks)); color: white; box-shadow: 0 3px 10px rgba(56,86,168,0.25); }
+    .btn-kicks:hover { filter: brightness(1.07); transform: translateY(-1px); }
+    .btn-comm  { background: linear-gradient(145deg, var(--comm2), var(--comm)); color: white; box-shadow: 0 3px 10px rgba(102,56,160,0.25); }
+    .btn-comm:hover  { filter: brightness(1.07); transform: translateY(-1px); }
+    .btn-ghost {
+      background: rgba(255,252,247,0.8); color: var(--txt2);
+      border: 1.5px solid var(--border2);
+      box-shadow: var(--shadow-xs);
+    }
+    .btn-ghost:hover { border-color: var(--brew); color: var(--brew); background: var(--brew-bg); }
+    .btn-text  { background: none; border: none; color: var(--txt3); padding: 0.3rem 0.5rem; }
+    .btn-text:hover { color: var(--txt); }
+    .btn-danger {
+      background: none; border: 1.5px solid rgba(208,48,48,0.28);
+      color: var(--danger); padding: 0.35rem 0.8rem; font-size: 0.79rem;
+    }
+    .btn-danger:hover { background: rgba(208,48,48,0.07); }
+    .btn-sm  { padding: 0.4rem 0.95rem; font-size: 0.9rem; }
+    .btn-xs  { padding: 0.3rem 0.7rem; font-size: 0.85rem; }
+    .btn-full { width: 100%; justify-content: center; }
+
+    /* ── STARS ── */
+    .stars { display: flex; gap: 0.2rem; }
+    .star-btn {
+      background: none; border: none; cursor: pointer;
+      font-size: 1.4rem; color: #DDD5C8; line-height: 1;
+      transition: color 0.13s, transform 0.13s;
+    }
+    .star-btn.on, .star-btn:hover { color: var(--gold); }
+    .star-btn:hover { transform: scale(1.2); }
+
+    /* ── BADGES ── */
+    .badge {
+      display: inline-flex; align-items: center; gap: 0.22rem;
+      padding: 0.18rem 0.58rem;
+      border-radius: var(--r-pill);
+      font-size: 0.82rem; font-weight: 700; white-space: nowrap;
+    }
+    .badge-brew    { background: var(--brew-bg); color: var(--brew); }
+    .badge-cafe    { background: var(--cafe-bg); color: var(--cafe); }
+    .badge-kicks   { background: var(--kicks-bg); color: var(--kicks); }
+    .badge-neutral { background: var(--bg2); color: var(--txt2); border: 1px solid var(--border2); }
+    .badge-comm    { background: var(--comm-bg); color: var(--comm); }
+
+    /* ── BREW ITEMS ── */
+    .brew-item {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: var(--r-xl); padding: 1.1rem 1.25rem;
+      transition: box-shadow 0.2s, transform 0.2s, background 0.2s; margin-bottom: 0.65rem;
+      position: relative;
+    }
+    .brew-item:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); background: var(--surface); }
+    .bi-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.45rem; }
+    .bi-name { font-size: 0.95rem; font-weight: 700; color: var(--txt); }
+    .bi-meta { font-size: 0.9rem; color: var(--txt3); margin-bottom: 0.35rem; }
+    .bi-stars { font-size: 0.88rem; color: var(--gold); margin-bottom: 0.35rem; }
+    .bi-notes { font-size: 0.8rem; color: var(--txt2); font-style: italic; margin-bottom: 0.65rem; line-height: 1.5; }
+    .bi-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+
+    /* ── EMPTY STATE ── */
+    .empty-state { text-align: center; padding: 3rem 1rem; color: var(--txt3); }
+    .empty-icon  { font-size: 2.5rem; display: block; margin-bottom: 0.75rem; }
+    .empty-state h3 { font-family: var(--font-display); font-size: 1.1rem; font-weight: 400; color: var(--txt2); margin-bottom: 0.3rem; letter-spacing: 0.03em; }
+    .empty-state p { font-size: 0.92rem; }
+
+    /* ══════════════════════════════════════
+       CAFES
+    ══════════════════════════════════════ */
+    .cafes-hero { text-align: center; padding: 3.5rem 2rem; }
+    .cafes-hero-icon { font-size: 3.5rem; display: block; margin-bottom: 1.25rem; }
+    .cafes-hero h2 {
+      font-family: var(--font-display); font-size: 1.9rem; font-weight: 400;
+      letter-spacing: 0.03em; margin-bottom: 0.6rem;
+    }
+    .cafes-hero p { color: var(--txt2); font-size: 0.9rem; margin-bottom: 1.75rem; line-height: 1.6; }
+
+    .cafes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    .cafe-card {
+      background: var(--surface); border-radius: var(--r-xl);
+      padding: 1.25rem; border: 1px solid var(--border);
+      box-shadow: var(--shadow-xs);
+      transition: box-shadow 0.2s, transform 0.2s; position: relative; overflow: hidden;
+    }
+    .cafe-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent 10%, rgba(255,255,255,0.8) 50%, transparent 90%);
+    }
+    .cafe-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .cafe-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.8rem; }
+    .cafe-icon-wrap {
+      width: 44px; height: 44px; border-radius: 12px; background: var(--cafe-bg);
+      display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+    }
+    .cafe-name { font-size: 0.95rem; font-weight: 700; color: var(--txt); margin-bottom: 0.22rem; }
+    .cafe-addr { font-size: 0.9rem; color: var(--txt3); margin-bottom: 0.4rem; }
+    .cafe-hours { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.55rem; color: var(--txt3); }
+    .cafe-hours.open { color: var(--cafe); }
+    .cafe-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 0.9rem; }
+
+    /* Skeleton */
+    @keyframes shimmer {
+      0%   { background-position: -500px 0; }
+      100% { background-position:  500px 0; }
+    }
+    .skeleton {
+      background: linear-gradient(90deg, #EDE9E2 25%, #F2EDE6 50%, #EDE9E2 75%);
+      background-size: 500px 100%;
+      animation: shimmer 1.6s infinite linear;
+      border-radius: var(--r-md);
+    }
+    .sk-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-xl); padding: 1.25rem; }
+    .sk-line { height: 13px; margin-bottom: 0.6rem; }
+    .sk-circle { width: 44px; height: 44px; border-radius: 12px; margin-bottom: 0.8rem; }
+    .sk-sm { width: 35%; } .sk-md { width: 60%; } .sk-lg { width: 85%; }
+
+    /* ══════════════════════════════════════
+       NBA CALENDAR
+    ══════════════════════════════════════ */
+    .filter-row {
+      display: flex; gap: 0.4rem;
+      overflow-x: auto; scrollbar-width: none; margin-bottom: 1.5rem;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .filter-pill {
+      padding: 0.4rem 1rem; border: 1.5px solid var(--border2);
+      border-radius: var(--r-pill); background: var(--surface);
+      font-family: var(--font-body); font-size: 0.88rem; font-weight: 700;
+      color: var(--txt2); cursor: pointer; white-space: nowrap; transition: all 0.16s;
+      box-shadow: var(--shadow-xs);
+    }
+    .filter-pill:hover { border-color: var(--kicks); color: var(--kicks); }
+    .filter-pill.active { background: var(--kicks); border-color: var(--kicks); color: white; box-shadow: 0 3px 10px rgba(56,86,168,0.28); }
+
+    .nba-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+
+    .game-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r-xl); padding: 1.1rem 1.25rem;
+      cursor: pointer; transition: box-shadow 0.2s, transform 0.2s;
+      box-shadow: var(--shadow-xs); position: relative; overflow: hidden;
+    }
+    .game-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent 10%, rgba(56,86,168,0.22) 50%, transparent 90%);
+    }
+    .game-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .game-card.game-live { border-color: rgba(191,96,56,0.35); }
+    .game-card.game-live::before { background: linear-gradient(90deg, transparent 10%, rgba(191,96,56,0.35) 50%, transparent 90%); }
+
+    .game-status-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+    .game-status {
+      font-size: 0.68rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.08em; padding: 0.2rem 0.6rem; border-radius: var(--r-pill);
+    }
+    .status-live  { background: var(--brew-bg); color: var(--brew); }
+    .status-final { background: var(--bg2); color: var(--txt3); }
+    .status-pre   { background: var(--kicks-bg); color: var(--kicks); }
+    .game-broadcast { font-size: 0.7rem; color: var(--txt3); font-weight: 600; }
+
+    .game-matchup { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.6rem; }
+    .game-team { flex: 1; display: flex; align-items: center; justify-content: space-between; }
+    .team-name { font-size: 0.9rem; font-weight: 800; color: var(--txt); }
+    .team-score { font-size: 1rem; font-weight: 800; color: var(--txt2); }
+    .team-score.score-win { color: var(--txt); }
+    .game-at { font-size: 0.7rem; color: var(--txt3); font-weight: 600; flex-shrink: 0; padding: 0 0.15rem; }
+    .game-venue { font-size: 0.7rem; color: var(--txt3); margin-top: 0.2rem; }
+
+    /* Game detail modal */
+    .modal-matchup { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1.25rem; text-align: center; }
+    .modal-team { flex: 1; }
+    .modal-team-full { font-size: 0.78rem; font-weight: 700; color: var(--txt2); margin-bottom: 0.15rem; }
+    .modal-team-abbr { font-family: var(--font-display); font-size: 1.1rem; color: var(--txt); margin-bottom: 0.25rem; }
+    .modal-team-score { font-family: var(--font-display); font-size: 1.6rem; color: var(--txt2); line-height: 1; }
+    .modal-team-score.score-win { color: var(--txt); }
+    .modal-record { font-size: 0.7rem; color: var(--txt3); margin-top: 0.2rem; }
+    .modal-vs { font-size: 0.78rem; color: var(--txt3); padding-top: 1.4rem; flex-shrink: 0; }
+
+    .linescore-wrap { overflow-x: auto; margin: 1rem 0; }
+    .linescore-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; min-width: 260px; }
+    .linescore-table th, .linescore-table td { text-align: center; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--border); }
+    .linescore-table th { color: var(--txt3); font-weight: 700; font-size: 0.68rem; }
+    .linescore-table .team-cell { text-align: left; font-weight: 800; color: var(--txt); }
+    .linescore-table .total-cell { font-weight: 800; color: var(--txt); border-left: 1px solid var(--border2); }
+
+    .game-info-rows { margin-top: 1rem; }
+    .game-info-row { display: flex; justify-content: space-between; gap: 1rem; padding: 0.45rem 0; border-bottom: 1px solid var(--border); font-size: 0.8rem; color: var(--txt2); }
+    .gi-label { font-weight: 700; color: var(--txt3); }
+
+    /* ══════════════════════════════════════
+       COMMUNITY
+    ══════════════════════════════════════ */
+    .comm-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-left: 3px solid var(--comm);
+      border-radius: var(--r-xl); padding: 1.1rem 1.25rem;
+      margin-bottom: 0.75rem; transition: box-shadow 0.2s;
+      position: relative; overflow: hidden;
+    }
+    .comm-card:hover { box-shadow: var(--shadow-sm); }
+    .comm-author {
+      font-size: 0.86rem; font-weight: 700; color: var(--comm);
+      text-transform: uppercase; letter-spacing: 0.05em;
+      margin-bottom: 0.42rem; display: flex; align-items: center; gap: 0.4rem;
+    }
+    .username-row { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.85rem; }
+    .username-row input {
+      flex: 1; padding: 0.62rem 0.88rem;
+      background: var(--surface2); border: 1.5px solid var(--border2);
+      border-radius: var(--r-md); font-family: var(--font-body);
+      font-size: 0.88rem; color: var(--txt);
+      transition: border-color 0.18s;
+    }
+    .username-row input:focus { outline: none; border-color: var(--comm); }
+
+    /* ══════════════════════════════════════
+       MODALS
+    ══════════════════════════════════════ */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(20,16,12,0.52); z-index: 500;
+      justify-content: center; align-items: center;
+      backdrop-filter: blur(8px);
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal-box {
+      background: rgba(255,252,247,0.94);
+      backdrop-filter: blur(28px) saturate(1.5);
+      -webkit-backdrop-filter: blur(28px) saturate(1.5);
+      border-radius: var(--r-2xl); padding: 2.25rem;
+      max-width: 460px; width: 90%;
+      box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255,255,255,0.9);
+      border: 1px solid rgba(255,255,255,0.65);
+      animation: modalPop 0.24s cubic-bezier(.34,1.56,.64,1);
+    }
+    @keyframes modalPop { from{transform:scale(.88);opacity:0} to{transform:scale(1);opacity:1} }
+
+    .modal-box h3 {
+      font-family: var(--font-display);
+      font-size: 0.95rem; font-weight: 400;
+      letter-spacing: 0.03em; margin-bottom: 0.5rem;
+    }
+    .modal-box > p { color: var(--txt2); font-size: 0.88rem; margin-bottom: 1rem; }
+
+    .share-link-box {
+      background: var(--surface2); border: 1px solid var(--border2);
+      border-radius: var(--r-md); padding: 0.85rem;
+      margin: 1rem 0; font-family: monospace; font-size: 0.77rem;
+      color: var(--txt2); word-break: break-all; max-height: 88px;
+      overflow-y: auto; user-select: all;
+    }
+    .brew-preview-box {
+      background: var(--brew-bg); border-radius: var(--r-md);
+      padding: 1rem; margin: 1rem 0;
+      border: 1px solid rgba(200,113,74,0.18);
+    }
+    .bpb-name  { font-weight: 800; margin-bottom: 0.35rem; }
+    .bpb-meta  { font-size: 0.82rem; color: var(--txt2); margin-bottom: 0.25rem; }
+    .bpb-notes { font-size: 0.82rem; color: var(--txt2); font-style: italic; }
+    .modal-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 1.25rem; }
+
+    .done-center { text-align: center; padding: 0.5rem 0; }
+    .done-emoji  { font-size: 3.5rem; display: block; margin-bottom: 0.75rem; }
+
+    /* ══════════════════════════════════════
+       TOAST
+    ══════════════════════════════════════ */
+    #toast {
+      position: fixed; bottom: 1.75rem; left: 50%;
+      transform: translateX(-50%) translateY(130%);
+      background: var(--txt); color: white;
+      padding: 0.65rem 1.4rem; border-radius: var(--r-pill);
+      font-size: 0.84rem; font-weight: 600;
+      z-index: 900; opacity: 0; white-space: nowrap;
+      box-shadow: var(--shadow-lg);
+      transition: transform 0.3s cubic-bezier(.34,1.56,.64,1), opacity 0.3s;
+    }
+    #toast.show   { transform: translateX(-50%) translateY(0); opacity: 1; }
+    #toast.ok     { background: var(--success); }
+    #toast.brew   { background: var(--brew); }
+    #toast.info   { background: var(--kicks); }
+
+    /* ══════════════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════════════ */
+    @media (max-width: 760px) {
+      .panel-grid          { grid-template-columns: 1fr; }
+      .cafes-grid          { grid-template-columns: 1fr; }
+      .brew-settings       { grid-template-columns: 1fr 1fr; }
+      .header-top          { padding: 0.55rem 1rem; }
+      .tab-bar             { padding: 0.35rem 1rem; }
+      .panel-wrap, .panel-wrap-sm { padding: 1.5rem 1rem 5rem; }
+      .music-track-name    { display: none; }
+      input[type=range].vol-slider { display: none; }
+      .user-name           { display: none; }
+      .app-logo-name       { display: none; }
+      .timer-ring-wrap     { width: 192px; height: 192px; }
+      #timer-time          { font-size: 2.5rem; }
+    }
+    @media (max-width: 500px) {
+      .releases-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════ AUTH SCREEN ═══════════════ -->
+<div id="auth-screen">
+  <div class="auth-wrap">
+    <div class="auth-logo">
+      <div class="auth-logo-cup">✦</div>
+      <h1>Brew<span>Log</span></h1>
+      <p>Your personal brewing companion</p>
+    </div>
+    <div class="auth-card">
+      <div class="auth-toggle">
+        <button class="auth-tab active" data-form="login">Log In</button>
+        <button class="auth-tab" data-form="signup">Sign Up</button>
+      </div>
+
+      <div class="auth-form active" id="form-login">
+        <div id="login-error" class="auth-error"></div>
+        <div class="auth-field">
+          <label>Email</label>
+          <input type="email" id="login-email" placeholder="you@example.com" autocomplete="email">
+        </div>
+        <div class="auth-field">
+          <label>Password</label>
+          <input type="password" id="login-pw" placeholder="••••••••" autocomplete="current-password">
+        </div>
+        <button class="auth-submit" id="btn-login">Log In →</button>
+      </div>
+
+      <div class="auth-form" id="form-signup">
+        <div id="signup-error" class="auth-error"></div>
+        <div class="auth-field">
+          <label>Your Name</label>
+          <input type="text" id="signup-name" placeholder="Alex Brewer" autocomplete="name">
+        </div>
+        <div class="auth-field">
+          <label>Email</label>
+          <input type="email" id="signup-email" placeholder="you@example.com" autocomplete="email">
+        </div>
+        <div class="auth-field">
+          <label>Password</label>
+          <input type="password" id="signup-pw" placeholder="At least 6 characters" autocomplete="new-password">
+        </div>
+        <div class="auth-field">
+          <label>Confirm Password</label>
+          <input type="password" id="signup-pw2" placeholder="Repeat password" autocomplete="new-password">
+        </div>
+        <button class="auth-submit" id="btn-signup">Create Account →</button>
+      </div>
+
+      <p class="auth-note">All data is stored locally on this device.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ APP SCREEN ═══════════════ -->
+<div id="app-screen">
+  <div id="toast"></div>
+  <!-- Hidden YouTube player -->
+  <div id="yt-player" style="position:fixed;bottom:0;right:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;"></div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="app-logo">
+        <div class="app-logo-mark">✦</div>
+        <span class="app-logo-name">Brew<span>Log</span></span>
+      </div>
+
+      <div class="header-right">
+        <!-- Music player -->
+        <div class="music-strip">
+          <span class="music-dot" id="music-dot"></span>
+          <div class="waveform" id="waveform">
+            <span class="wb"></span><span class="wb"></span>
+            <span class="wb"></span><span class="wb"></span><span class="wb"></span>
+          </div>
+          <span class="music-track-name" id="music-track">Lofi Radio</span>
+          <div class="music-btns">
+            <button class="music-btn" id="btn-prev" title="Previous">⏮</button>
+            <button class="music-btn" id="btn-play-music" title="Play / Pause">▶</button>
+            <button class="music-btn" id="btn-next" title="Next">⏭</button>
+            <button class="music-btn" id="btn-add-music" title="Add custom song">+</button>
+          </div>
+          <input type="range" class="vol-slider" id="vol-slider" min="0" max="100" value="50">
+          <!-- Custom song picker -->
+          <div id="music-picker" style="display:none;position:absolute;top:calc(100% + 6px);right:0;z-index:200;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-lg);box-shadow:var(--shadow-md);padding:0.9rem 1rem;min-width:260px;">
+            <div style="font-size:0.75rem;font-weight:700;color:var(--txt2);margin-bottom:0.6rem;letter-spacing:0.04em;">ADD SONG</div>
+            <label style="display:block;margin-bottom:0.5rem;">
+              <input type="file" id="music-file-input" accept="audio/*" style="display:none;">
+              <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:center;" onclick="document.getElementById('music-file-input').click()">Upload audio file</button>
+            </label>
+            <div style="display:flex;gap:0.4rem;margin-bottom:0.5rem;">
+              <input type="text" id="music-url-input" placeholder="YouTube or stream URL…" style="flex:1;padding:0.45rem 0.65rem;border:1.5px solid var(--border2);border-radius:var(--r-md);font-family:var(--font-body);font-size:0.78rem;background:var(--bg);color:var(--txt);outline:none;">
+              <button class="btn btn-brew btn-sm" id="btn-add-url">Play</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- User -->
+        <div class="user-chip">
+          <div class="user-avatar" id="user-avatar">?</div>
+          <span class="user-name" id="user-name-label">User</span>
+        </div>
+        <button class="btn-logout" id="btn-logout">Log out</button>
+      </div>
+    </div>
+
+    <nav class="tab-bar">
+      <button class="tab-btn active" data-tab="brew">Brew</button>
+      <button class="tab-btn" data-tab="cafes">Cafes</button>
+      <button class="tab-btn" data-tab="releases">NBA</button>
+      <button class="tab-btn" data-tab="saved">Saved</button>
+      <button class="tab-btn" data-tab="community">Community</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ── BREW ── -->
+    <div class="tab-panel active" id="panel-brew">
+      <div class="panel-wrap">
+        <div class="panel-grid">
+          <div class="panel-col">
+            <!-- Timer card -->
+            <div class="card" style="text-align:center;">
+              <div class="card-label">Choose Your Brew</div>
+              <div class="brew-pill-row" id="brew-types-grid"></div>
+
+              <div class="brew-settings">
+                <div class="field">
+                  <label>Duration</label>
+                  <input type="text" id="brew-duration" placeholder="mm:ss">
+                </div>
+                <div class="field">
+                  <label>Temp (°C)</label>
+                  <input type="text" id="brew-temp" placeholder="93">
+                </div>
+                <div class="field" id="grind-field">
+                  <label>Grind</label>
+                  <select id="brew-grind">
+                    <option>Fine</option>
+                    <option>Medium-Fine</option>
+                    <option selected>Medium</option>
+                    <option>Coarse</option>
+                    <option>N/A</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Circular ring timer -->
+              <div class="timer-ring-wrap">
+                <svg class="timer-ring-svg" viewBox="0 0 200 200">
+                  <defs>
+                    <linearGradient id="ring-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#DF7E56"/>
+                      <stop offset="100%" stop-color="#BF6038"/>
+                    </linearGradient>
+                  </defs>
+                  <circle class="ring-track" cx="100" cy="100" r="85"/>
+                  <circle class="ring-fill" id="ring-fill" cx="100" cy="100" r="85"/>
+                </svg>
+                <div class="timer-ring-inner">
+                  <div id="timer-time">04:00</div>
+                  <div id="timer-status">Ready to brew</div>
+                </div>
+              </div>
+
+              <div class="timer-btns">
+                <button class="btn btn-brew" id="btn-start">▶ Start</button>
+                <button class="btn btn-ghost" id="btn-reset">↺ Reset</button>
+              </div>
+            </div>
+
+            <!-- Save brew card -->
+            <div class="card">
+              <div class="card-label">Save This Brew</div>
+              <div class="save-field">
+                <label>Brew Name</label>
+                <input type="text" id="save-name" placeholder="e.g. Sunday Morning Pour Over…">
+              </div>
+              <div class="save-field">
+                <label>Tasting Notes</label>
+                <textarea id="save-notes" placeholder="Floral, nutty, slightly acidic…"></textarea>
+              </div>
+              <div class="save-field" style="margin-bottom:1.1rem;">
+                <label>Rating</label>
+                <div class="stars" id="star-rating">
+                  <button class="star-btn" data-v="1">★</button>
+                  <button class="star-btn" data-v="2">★</button>
+                  <button class="star-btn" data-v="3">★</button>
+                  <button class="star-btn" data-v="4">★</button>
+                  <button class="star-btn" data-v="5">★</button>
+                </div>
+              </div>
+              <button class="btn btn-brew btn-full" id="btn-save">Save to BrewLog</button>
+            </div>
+          </div>
+
+          <div class="panel-col">
+            <div class="card">
+              <div class="card-label">Recent Brews</div>
+              <div id="brew-preview-list"></div>
+              <button class="btn btn-ghost btn-sm" onclick="switchTab('saved')" style="width:100%;justify-content:center;margin-top:0.5rem;">
+                View all saved brews →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CAFES ── -->
+    <div class="tab-panel" id="panel-cafes">
+      <div class="panel-wrap-sm">
+        <div id="cafes-cta" class="card cafes-hero">
+          <span class="cafes-hero-icon">◈</span>
+          <h2>Best Cafes Near You</h2>
+          <p>Find specialty cafes using your location, or search any city.</p>
+          <button class="btn btn-cafe" id="btn-find-cafes">Use My Location</button>
+          <div style="margin-top:1.25rem;display:flex;gap:0.5rem;max-width:360px;margin-left:auto;margin-right:auto;">
+            <input type="text" id="cafes-city-input" placeholder="Or search a city…"
+              style="flex:1;padding:0.65rem 1rem;border:1.5px solid var(--border2);border-radius:var(--r-pill);font-family:var(--font-body);font-size:0.95rem;background:var(--surface);color:var(--txt);outline:none;">
+            <button class="btn btn-cafe btn-sm" id="btn-find-cafes-city">Search</button>
+          </div>
+        </div>
+
+        <div id="cafes-loading" style="display:none;">
+          <div class="cafes-grid">
+            <div class="sk-card"><div class="skeleton sk-circle"></div><div class="skeleton sk-line sk-lg"></div><div class="skeleton sk-line sk-md"></div><div class="skeleton sk-line sk-sm"></div></div>
+            <div class="sk-card"><div class="skeleton sk-circle"></div><div class="skeleton sk-line sk-lg"></div><div class="skeleton sk-line sk-md"></div><div class="skeleton sk-line sk-sm"></div></div>
+            <div class="sk-card"><div class="skeleton sk-circle"></div><div class="skeleton sk-line sk-lg"></div><div class="skeleton sk-line sk-md"></div><div class="skeleton sk-line sk-sm"></div></div>
+            <div class="sk-card"><div class="skeleton sk-circle"></div><div class="skeleton sk-line sk-lg"></div><div class="skeleton sk-line sk-md"></div><div class="skeleton sk-line sk-sm"></div></div>
+          </div>
+        </div>
+
+        <div id="cafes-error" class="card" style="display:none;text-align:center;padding:3rem;">
+          <span style="font-size:2.5rem;display:block;margin-bottom:1rem;">✦</span>
+          <h3 id="cafes-err-msg" style="margin-bottom:1.25rem;font-weight:700;color:var(--txt2);"></h3>
+          <button class="btn btn-cafe" id="btn-retry-cafes">Try Again</button>
+        </div>
+
+        <div id="cafes-results" style="display:none;">
+          <div class="sec-head">
+            <h2>Cafes Near You</h2>
+            <span class="badge badge-cafe" id="cafes-count"></span>
+            <button class="btn btn-ghost btn-sm" id="btn-refresh-cafes">↺ Refresh</button>
+          </div>
+          <div class="cafes-grid" id="cafes-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── NBA ── -->
+    <div class="tab-panel" id="panel-releases">
+      <div class="panel-wrap">
+        <div class="sec-head">
+          <h2>NBA Calendar</h2>
+          <span class="badge badge-kicks" id="nba-live-badge" style="display:none;background:var(--brew-bg);color:var(--brew);">Live</span>
+          <button class="btn btn-ghost btn-sm" id="btn-refresh-nba">↺ Refresh</button>
+          <span id="nba-updated" style="font-size:0.65rem;color:var(--txt3);margin-left:auto;"></span>
+        </div>
+        <div class="filter-row" id="nba-date-pills"></div>
+        <div id="releases-calendar"></div>
+      </div>
+    </div>
+
+    <!-- ── SAVED ── -->
+    <div class="tab-panel" id="panel-saved">
+      <div class="panel-wrap-sm">
+        <div class="sec-head">
+          <h2>Favourite Brews</h2>
+          <button class="btn btn-brew btn-sm" onclick="switchTab('brew')">+ New Brew</button>
+        </div>
+        <div id="favorites-list"></div>
+      </div>
+    </div>
+
+    <!-- ── COMMUNITY ── -->
+    <div class="tab-panel" id="panel-community">
+      <div class="panel-wrap-sm">
+        <div class="sec-head">
+          <h2>Community Board</h2>
+          <button class="btn btn-text btn-sm" id="btn-clear-community">Clear</button>
+        </div>
+        <div class="card" style="margin-bottom:1.25rem;">
+          <div class="card-label">Display Name</div>
+          <div class="username-row">
+            <input type="text" id="username-input" placeholder="How the community knows you…">
+            <button class="btn btn-comm btn-sm" id="btn-save-username">Save</button>
+          </div>
+          <p style="font-size:0.8rem;color:var(--txt3);">Share your brews from the Saved tab using the Share button.</p>
+        </div>
+        <div id="community-list"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Share Modal -->
+  <div id="share-modal" class="modal-overlay">
+    <div class="modal-box">
+      <h3>Share This Brew</h3>
+      <p>Send this link to a fellow brewer — they can import it instantly.</p>
+      <div class="share-link-box" id="share-link-text"></div>
+      <div class="modal-actions">
+        <button class="btn btn-brew" id="btn-copy-link">Copy Link</button>
+        <button class="btn btn-comm" id="btn-post-community">Post to Board</button>
+        <button class="btn btn-text" id="btn-close-share">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import Modal -->
+  <div id="import-modal" class="modal-overlay">
+    <div class="modal-box">
+      <h3>Incoming Brew!</h3>
+      <p>Someone shared a brew recipe with you:</p>
+      <div class="brew-preview-box" id="import-preview"></div>
+      <div class="modal-actions">
+        <button class="btn btn-brew" id="btn-do-import">Save to BrewLog</button>
+        <button class="btn btn-text" id="btn-dismiss-import">Dismiss</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Modal -->
+  <div id="game-modal" class="modal-overlay">
+    <div class="modal-box" style="max-width:520px;width:92%;">
+      <div id="game-modal-body"><p style="text-align:center;padding:1.5rem 0;color:var(--txt3);">Loading…</p></div>
+      <div class="modal-actions" style="margin-top:1rem;">
+        <button class="btn btn-text" id="btn-close-game">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Done Modal -->
+  <div id="done-modal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="done-center">
+        <span class="done-emoji">✦</span>
+        <h3 style="margin-bottom:0.5rem;">Your brew is ready!</h3>
+        <p id="done-brew-name" style="color:var(--txt2);margin-bottom:1.5rem;"></p>
+        <button class="btn btn-brew" id="btn-close-done">Enjoy it!</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CONSTANTS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const BREW_PRESETS = {
+  // tempSens = seconds of brew time change per °C deviation from base temp
+  'pour-over':    { name:'Pour Over',    e:'', s:180,   temp:'93',   grind:'Medium',      coffee:true,  tempSens:12 },
+  'french-press': { name:'French Press', e:'', s:240,   temp:'95',   grind:'Coarse',      coffee:true,  tempSens:10 },
+  'espresso':     { name:'Espresso',     e:'', s:25,    temp:'93',   grind:'Fine',        coffee:true,  tempSens:3  },
+  'aeropress':    { name:'AeroPress',    e:'', s:120,   temp:'80',   grind:'Medium-Fine', coffee:true,  tempSens:8  },
+  'green-tea':    { name:'Green Tea',    e:'', s:120,   temp:'75',   grind:'N/A',         coffee:false, tempSens:12 },
+  'black-tea':    { name:'Black Tea',    e:'', s:210,   temp:'100',  grind:'N/A',         coffee:false, tempSens:15 },
+  'oolong':       { name:'Oolong',       e:'', s:180,   temp:'85',   grind:'N/A',         coffee:false, tempSens:10 },
+  'herbal':       { name:'Herbal',       e:'', s:300,   temp:'100',  grind:'N/A',         coffee:false, tempSens:15 },
+  'matcha':       { name:'Matcha',       e:'', s:60,    temp:'75',   grind:'N/A',         coffee:false, tempSens:5  },
+  'cold-brew':    { name:'Cold Brew',    e:'', s:43200, temp:'Cold', grind:'Coarse',      coffee:true,  tempSens:0  },
+};
+
+const LOFI_STATIONS = [
+  { url:'https://streams.ilovemusic.de/iloveradio17.mp3', name:'Lofi Hip Hop Radio'   },
+  { url:'https://lofi.stream.laut.fm/lofi',               name:'Lofi Radio'            },
+  { url:'https://radio.plaza.one/mp3',                    name:'Plaza Ambient Radio'   },
+];
+
+const ESPN_NBA = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba';
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// STATE
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+let currentUser = null;
+let selectedPreset = 'pour-over';
+let selectedRating = 0;
+let shareTarget  = null;
+let importBrew   = null;
+
+// Accurate timer state
+let timer = { rafId:null, total:180, remaining:180, running:false };
+let timerStartTime = null;
+let timerBaseRemaining = 0;
+let timerLastSec = -1;
+
+// Music state
+let audioEl = null;
+let stationIdx = 0;
+let audioPlaying = false;
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// AUTH
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const getUsers    = ()  => JSON.parse(localStorage.getItem('bl_users') || '[]');
+const saveUsers   = u   => localStorage.setItem('bl_users', JSON.stringify(u));
+const getSession  = ()  => localStorage.getItem('bl_session');
+const setSession  = id  => localStorage.setItem('bl_session', id);
+const clearSession = () => localStorage.removeItem('bl_session');
+
+async function hashPw(pw) {
+  const data = new TextEncoder().encode(pw + 'brewlog_v1');
+  const buf  = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+async function doSignup(name, email, pw, pw2) {
+  if (!name.trim())           return 'Please enter your name.';
+  if (!email.includes('@'))   return 'Please enter a valid email.';
+  if (pw.length < 6)          return 'Password must be at least 6 characters.';
+  if (pw !== pw2)             return 'Passwords do not match.';
+  const users = getUsers();
+  if (users.find(u => u.email === email.toLowerCase())) return 'An account with this email already exists.';
+  const hash = await hashPw(pw);
+  const user = { id: crypto.randomUUID(), name: name.trim(), email: email.toLowerCase(), hash, createdAt: new Date().toISOString() };
+  users.push(user); saveUsers(users); setSession(user.id); currentUser = user;
+  return null;
+}
+
+async function doLogin(email, pw) {
+  const users = getUsers();
+  const user  = users.find(u => u.email === email.toLowerCase());
+  if (!user) return 'No account found with this email.';
+  const hash = await hashPw(pw);
+  if (hash !== user.hash) return 'Incorrect password.';
+  setSession(user.id); currentUser = user;
+  return null;
+}
+
+function checkSession() {
+  const uid  = getSession();
+  if (!uid) { showAuth(); return; }
+  const user = getUsers().find(u => u.id === uid);
+  if (!user) { clearSession(); showAuth(); return; }
+  currentUser = user; showApp();
+}
+
+function showAuth() {
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('app-screen').style.display  = 'none';
+}
+function showApp() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app-screen').style.display  = 'block';
+  initApp();
+}
+
+function initAuthForms() {
+  document.querySelectorAll('.auth-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('form-' + tab.dataset.form).classList.add('active');
+    });
+  });
+
+  document.getElementById('btn-login').addEventListener('click', async () => {
+    const btn = document.getElementById('btn-login');
+    const err = document.getElementById('login-error');
+    btn.disabled = true; btn.textContent = 'Logging in…';
+    const e = await doLogin(
+      document.getElementById('login-email').value.trim(),
+      document.getElementById('login-pw').value
+    );
+    if (e) { err.textContent = e; err.classList.add('show'); btn.disabled = false; btn.textContent = 'Log In →'; }
+    else   { err.classList.remove('show'); showApp(); }
+  });
+  document.getElementById('login-pw').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('btn-login').click(); });
+
+  document.getElementById('btn-signup').addEventListener('click', async () => {
+    const btn = document.getElementById('btn-signup');
+    const err = document.getElementById('signup-error');
+    btn.disabled = true; btn.textContent = 'Creating account…';
+    const e = await doSignup(
+      document.getElementById('signup-name').value.trim(),
+      document.getElementById('signup-email').value.trim(),
+      document.getElementById('signup-pw').value,
+      document.getElementById('signup-pw2').value
+    );
+    if (e) { err.textContent = e; err.classList.add('show'); btn.disabled = false; btn.textContent = 'Create Account →'; }
+    else   { err.classList.remove('show'); showApp(); }
+  });
+  document.getElementById('signup-pw2').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('btn-signup').click(); });
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// UTILS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function fmtTime(s) {
+  if (s >= 3600) {
+    const h = Math.floor(s/3600), m = Math.floor((s%3600)/60), sec = s%60;
+    return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+  }
+  return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+}
+function parseTime(str) {
+  const p = str.trim().split(':').map(Number);
+  if (p.length === 3) return p[0]*3600 + p[1]*60 + p[2];
+  if (p.length === 2) return p[0]*60 + p[1];
+  return parseInt(str)||0;
+}
+function starsStr(n) { return '★'.repeat(n)+'☆'.repeat(5-n); }
+
+let toastTimer;
+function toast(msg, cls='ok', dur=2700) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg; el.className = `${cls} show`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = ''; }, dur);
+}
+function encode(obj) { return btoa(unescape(encodeURIComponent(JSON.stringify(obj)))); }
+function decode(str) { try { return JSON.parse(decodeURIComponent(escape(atob(str)))); } catch { return null; } }
+function haversine(lat1,lon1,lat2,lon2) {
+  const R=6371000, r=x=>x*Math.PI/180, dL=r(lat2-lat1), dO=r(lon2-lon1);
+  const a=Math.sin(dL/2)**2+Math.cos(r(lat1))*Math.cos(r(lat2))*Math.sin(dO/2)**2;
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+function avatarColor(n) {
+  return ['#C8714A','#3A7058','#4060B0','#C04870','#7048A8'][(n||'A').charCodeAt(0)%5];
+}
+function initials(n) { return (n||'?').split(' ').map(x=>x[0]).join('').toUpperCase().slice(0,2); }
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// TABS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `panel-${name}`));
+  localStorage.setItem('bl_tab_'+currentUser.id, name);
+  // Auto-request location when cafes tab opens (if not already loaded)
+  if (name === 'cafes' && document.getElementById('cafes-cta')?.style.display !== 'none') {
+    findCafes();
+  }
+}
+function initTabs() {
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+  switchTab(localStorage.getItem('bl_tab_'+currentUser.id) || 'brew');
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// BREW TIMER (accurate using Date.now)
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function renderBrewTypes() {
+  const grid = document.getElementById('brew-types-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  Object.entries(BREW_PRESETS).forEach(([key, p]) => {
+    const btn = document.createElement('button');
+    btn.className = 'brew-pill' + (key === selectedPreset ? ' active' : '');
+    btn.innerHTML = p.name;
+    btn.addEventListener('click', () => selectPreset(key));
+    grid.appendChild(btn);
+  });
+}
+
+const GRIND_OFFSETS = { 'Fine': -20, 'Medium-Fine': -10, 'Medium': 0, 'Coarse': 20, 'N/A': 0 };
+
+function recalcBrewTime() {
+  const p = BREW_PRESETS[selectedPreset];
+  if (!p || !p.tempSens) return;
+  const baseTemp    = parseFloat(p.temp);
+  const currentTemp = parseFloat(document.getElementById('brew-temp').value);
+  if (isNaN(baseTemp) || isNaN(currentTemp)) return;
+  const grind = document.getElementById('brew-grind').value;
+  const tempOffset  = Math.round((baseTemp - currentTemp) * p.tempSens);
+  const grindOffset = GRIND_OFFSETS[grind] ?? 0;
+  const newTime = Math.max(10, p.s + tempOffset + grindOffset);
+  document.getElementById('brew-duration').value = fmtTime(newTime);
+  resetTimer(newTime);
+}
+
+function selectPreset(key) {
+  selectedPreset = key;
+  const p = BREW_PRESETS[key];
+  document.querySelectorAll('.brew-pill').forEach((b,i) => b.classList.toggle('active', Object.keys(BREW_PRESETS)[i] === key));
+  document.getElementById('brew-duration').value = fmtTime(p.s);
+  document.getElementById('brew-temp').value = p.temp;
+  document.getElementById('brew-grind').value = p.grind;
+  document.getElementById('grind-field').style.opacity = p.coffee ? '1' : '0.5';
+  resetTimer(p.s);
+}
+
+// Ring circumference for r=85: 2π×85 ≈ 534.07
+const RING_C = 2 * Math.PI * 85;
+
+function stopTimer() {
+  if (timer.rafId) { cancelAnimationFrame(timer.rafId); timer.rafId = null; }
+  timer.running = false;
+}
+
+function resetTimer(total) {
+  stopTimer();
+  timer.total = total; timer.remaining = total;
+  timerStartTime = null; timerBaseRemaining = 0; timerLastSec = -1;
+  const el  = document.getElementById('timer-time');
+  const ring = document.getElementById('ring-fill');
+  const st  = document.getElementById('timer-status');
+  const btn = document.getElementById('btn-start');
+  if (el)  { el.className = ''; el.textContent = fmtTime(total); }
+  if (ring) { ring.className = 'ring-fill'; ring.style.strokeDashoffset = RING_C; }
+  if (st)  st.textContent = 'Ready to brew';
+  if (btn) btn.textContent = '▶ Start';
+}
+
+function timerLoop() {
+  if (!timer.running) return;
+  const elapsedFrac = (Date.now() - timerStartTime) / 1000;
+  const remainingFrac = Math.max(0, timerBaseRemaining - elapsedFrac);
+
+  // Update ring every frame (smooth sweep)
+  const pct = timer.total > 0 ? (timer.total - remainingFrac) / timer.total : 0;
+  const ring = document.getElementById('ring-fill');
+  if (ring) ring.style.strokeDashoffset = RING_C - (RING_C * pct);
+
+  // Update text only when the displayed second changes
+  const displaySec = Math.ceil(remainingFrac);
+  if (displaySec !== timerLastSec) {
+    timerLastSec = displaySec;
+    document.getElementById('timer-time').textContent = fmtTime(displaySec);
+  }
+
+  if (remainingFrac <= 0) {
+    timer.remaining = 0;
+    stopTimer();
+    document.getElementById('timer-time').className = 'done';
+    document.getElementById('timer-time').textContent = fmtTime(0);
+    if (ring) ring.classList.add('done');
+    document.getElementById('timer-status').textContent = 'Done!';
+    document.getElementById('btn-start').textContent = '▶ Start';
+    playChime();
+    const name = BREW_PRESETS[selectedPreset]?.name || 'Brew';
+    document.getElementById('done-brew-name').textContent = `Your ${name} is perfectly brewed!`;
+    document.getElementById('done-modal').classList.add('open');
+    return;
+  }
+  timer.rafId = requestAnimationFrame(timerLoop);
+}
+
+function startTimer() {
+  if (timer.running) {
+    // PAUSE — snapshot fractional remaining
+    const elapsedFrac = (Date.now() - timerStartTime) / 1000;
+    timer.remaining = Math.max(0, timerBaseRemaining - elapsedFrac);
+    stopTimer();
+    const ringPause = document.getElementById('ring-fill');
+    if (ringPause) ringPause.classList.remove('running');
+    document.getElementById('btn-start').textContent = '▶ Resume';
+    document.getElementById('timer-status').textContent = 'Paused';
+    return;
+  }
+
+  const secs = parseTime(document.getElementById('brew-duration').value);
+  if (secs <= 0) { toast('Set a valid duration first', 'info'); return; }
+
+  // Fresh start or resume
+  if (timer.remaining <= 0 || timer.remaining === timer.total) {
+    timer.total = secs; timer.remaining = secs;
+  }
+
+  // Anchor to wall clock
+  timerStartTime     = Date.now();
+  timerBaseRemaining = timer.remaining;
+  timerLastSec       = -1;
+  timer.running      = true;
+
+  document.getElementById('btn-start').textContent = '⏸ Pause';
+  document.getElementById('timer-time').className  = 'running';
+  const ringRunning = document.getElementById('ring-fill');
+  if (ringRunning) { ringRunning.classList.remove('done'); ringRunning.classList.add('running'); }
+  document.getElementById('timer-status').textContent = 'Brewing…';
+
+  timer.rafId = requestAnimationFrame(timerLoop);
+}
+
+function playChime() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.connect(g); g.connect(ctx.destination);
+      osc.type = 'sine'; osc.frequency.value = freq;
+      const t = ctx.currentTime + i * 0.28;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.35, t+0.05);
+      g.gain.exponentialRampToValueAtTime(0.001, t+1.2);
+      osc.start(t); osc.stop(t+1.3);
+    });
+  } catch {}
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// STARS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function initStars() {
+  const stars = document.querySelectorAll('#star-rating .star-btn');
+  stars.forEach(s => {
+    s.addEventListener('mouseenter', () => stars.forEach(x => x.classList.toggle('on', +x.dataset.v <= +s.dataset.v)));
+    s.addEventListener('mouseleave', () => stars.forEach(x => x.classList.toggle('on', +x.dataset.v <= selectedRating)));
+    s.addEventListener('click', () => { selectedRating = +s.dataset.v; stars.forEach(x => x.classList.toggle('on', +x.dataset.v <= selectedRating)); });
+  });
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// FAVOURITES (per-user localStorage)
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const favKey  = () => `bl_favs_${currentUser.id}`;
+const getFavs = () => JSON.parse(localStorage.getItem(favKey()) || '[]');
+const saveFavs = arr => localStorage.setItem(favKey(), JSON.stringify(arr));
+
+function saveBrew() {
+  const name = document.getElementById('save-name').value.trim();
+  if (!name) { toast('Give your brew a name!', 'info'); return; }
+  const p = BREW_PRESETS[selectedPreset];
+  const brew = {
+    id: Date.now(), name,
+    preset: selectedPreset, presetName: p.name, emoji: p.e,
+    duration: document.getElementById('brew-duration').value,
+    temp: document.getElementById('brew-temp').value,
+    grind: document.getElementById('brew-grind').value,
+    notes: document.getElementById('save-notes').value.trim(),
+    rating: selectedRating, savedAt: new Date().toISOString(),
+  };
+  const favs = getFavs(); favs.unshift(brew); saveFavs(favs);
+  renderFavourites(); renderBrewPreview();
+  document.getElementById('save-name').value  = '';
+  document.getElementById('save-notes').value = '';
+  selectedRating = 0;
+  document.querySelectorAll('#star-rating .star-btn').forEach(s => s.classList.remove('on'));
+  toast(`"${name}" saved!`, 'ok');
+}
+
+function deleteFav(id) {
+  saveFavs(getFavs().filter(f => f.id !== id));
+  renderFavourites(); renderBrewPreview(); toast('Removed', 'info', 1500);
+}
+
+function loadBrewToTimer(brew) {
+  selectedPreset = brew.preset; renderBrewTypes();
+  document.getElementById('brew-duration').value = brew.duration;
+  document.getElementById('brew-temp').value = brew.temp;
+  document.getElementById('brew-grind').value = brew.grind;
+  resetTimer(parseTime(brew.duration));
+  switchTab('brew'); toast(`Loaded "${brew.name}"`, 'ok', 1800);
+}
+
+function brewItemHTML(brew, compact=false) {
+  return `
+    <div class="brew-item">
+      <div class="bi-top">
+        <span class="bi-name">${brew.name}</span>
+        <span class="badge badge-brew">${brew.presetName}</span>
+      </div>
+      <div class="bi-meta">${brew.duration} &nbsp;·&nbsp; ${brew.temp}${isNaN(brew.temp)?'':'°C'} &nbsp;·&nbsp; ${brew.grind}</div>
+      ${brew.rating ? `<div class="bi-stars">${starsStr(brew.rating)}</div>` : ''}
+      ${brew.notes && !compact ? `<div class="bi-notes">"${brew.notes}"</div>` : ''}
+      <div class="bi-actions">
+        <button class="btn btn-ghost btn-xs" data-load="${brew.id}">▶ Load</button>
+        ${!compact ? `<button class="btn btn-brew btn-xs" data-share="${brew.id}">Share</button>` : ''}
+        ${!compact ? `<button class="btn btn-danger" data-del="${brew.id}">✕</button>` : ''}
+      </div>
+    </div>`;
+}
+
+function renderFavourites() {
+  const el = document.getElementById('favorites-list');
+  if (!el) return;
+  const favs = getFavs();
+  if (!favs.length) {
+    el.innerHTML = `<div class="empty-state"><span class="empty-icon">✦</span><h3>No saved brews yet</h3><p>Brew something and save it to your log!</p></div>`;
+    return;
+  }
+  el.innerHTML = favs.map(b => brewItemHTML(b)).join('');
+  el.querySelectorAll('[data-load]').forEach(btn => { const b = getFavs().find(f=>f.id===+btn.dataset.load); if(b) btn.addEventListener('click',()=>loadBrewToTimer(b)); });
+  el.querySelectorAll('[data-share]').forEach(btn => { const b = getFavs().find(f=>f.id===+btn.dataset.share); if(b) btn.addEventListener('click',()=>openShareModal(b)); });
+  el.querySelectorAll('[data-del]').forEach(btn => btn.addEventListener('click',()=>deleteFav(+btn.dataset.del)));
+}
+
+function renderBrewPreview() {
+  const el = document.getElementById('brew-preview-list');
+  if (!el) return;
+  const favs = getFavs().slice(0,3);
+  if (!favs.length) {
+    el.innerHTML = `<div class="empty-state" style="padding:1.5rem 0;"><span class="empty-icon" style="font-size:1.8rem;">✦</span><p>Save your first brew!</p></div>`;
+    return;
+  }
+  el.innerHTML = favs.map(b => brewItemHTML(b,true)).join('');
+  el.querySelectorAll('[data-load]').forEach(btn => { const b = favs.find(f=>f.id===+btn.dataset.load); if(b) btn.addEventListener('click',()=>loadBrewToTimer(b)); });
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CAFES (OpenStreetMap Overpass API)
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const OVERPASS = ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+
+function buildCafeTags(tags) {
+  const out = [];
+  if (tags.cuisine) out.push(tags.cuisine.split(';')[0].replace(/_/g,' '));
+  if (tags.outdoor_seating==='yes') out.push('Outdoor');
+  if (tags.wifi==='yes'||tags.internet_access==='wlan') out.push('WiFi');
+  if (tags.takeaway==='yes') out.push('Takeaway');
+  return out.slice(0,3);
+}
+
+async function fetchCafesAPI(lat, lng) {
+  const q = `[out:json][timeout:30];(node["amenity"="cafe"](around:5000,${lat},${lng});node["amenity"="coffee_shop"](around:5000,${lat},${lng}););out body;`;
+  const body = 'data='+encodeURIComponent(q);
+  for (const url of OVERPASS) {
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(()=>ctrl.abort(), 14000);
+      const r = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body,
+        signal: ctrl.signal
+      });
+      clearTimeout(t);
+      if (!r.ok) continue;
+      return (await r.json()).elements;
+    } catch {}
+  }
+  throw new Error('Could not reach map data. Check your connection and try again.');
+}
+
+async function geocodeCity(city) {
+  const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(city)}&format=json&limit=1`;
+  const r = await fetch(url, { headers: { 'Accept': 'application/json' } });
+  const data = await r.json();
+  if (!data || !data.length) throw new Error(`Could not find location: "${city}"`);
+  return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon), name: data[0].display_name.split(',')[0] };
+}
+
+function renderCafeCard(cafe) {
+  const dm = cafe.dist<1000?`${Math.round(cafe.dist)}m`:`${(cafe.dist/1000).toFixed(1)}km`;
+  const maps = `https://www.google.com/maps/dir/?api=1&destination=${cafe.lat},${cafe.lon}`;
+  const tags = buildCafeTags(cafe.tags||{});
+  const addr = [cafe.tags?.['addr:street'],cafe.tags?.['addr:housenumber']].filter(Boolean).join(' ');
+  const hours = cafe.tags?.opening_hours;
+  return `
+    <div class="cafe-card">
+      <div class="cafe-top">
+        <div class="cafe-icon-wrap">◈</div>
+        <span class="badge badge-cafe">${dm} away</span>
+      </div>
+      <div class="cafe-name">${cafe.tags?.name || 'Unknown Cafe'}</div>
+      ${addr?`<div class="cafe-addr">${addr}</div>`:''}
+      ${hours?`<div class="cafe-hours open">${hours}</div>`:'<div class="cafe-hours">Hours vary</div>'}
+      ${tags.length?`<div class="cafe-tags">${tags.map(t=>`<span class="badge badge-neutral">${t}</span>`).join('')}</div>`:''}
+      <a href="${maps}" target="_blank" rel="noopener" class="btn btn-ghost btn-xs" style="margin-top:0.5rem;display:inline-flex;">Directions</a>
+    </div>`;
+}
+
+function showCafesLoading() {
+  document.getElementById('cafes-cta').style.display      = 'none';
+  document.getElementById('cafes-loading').style.display  = 'block';
+  document.getElementById('cafes-error').style.display    = 'none';
+  document.getElementById('cafes-results').style.display  = 'none';
+}
+
+async function displayCafes(lat, lng) {
+  const elements = await fetchCafesAPI(lat, lng);
+  const cafes = elements.filter(e=>e.tags?.name).map(e=>({...e,dist:haversine(lat,lng,e.lat,e.lon)})).sort((a,b)=>a.dist-b.dist).slice(0,50);
+  document.getElementById('cafes-loading').style.display = 'none';
+  if (!cafes.length) {
+    document.getElementById('cafes-err-msg').textContent = 'No cafes found within 5km of this location.';
+    document.getElementById('cafes-error').style.display = 'block';
+    return;
+  }
+  document.getElementById('cafes-count').textContent = `${cafes.length} found`;
+  document.getElementById('cafes-list').innerHTML = cafes.map(renderCafeCard).join('');
+  document.getElementById('cafes-results').style.display = 'block';
+}
+
+async function findCafes() {
+  // Check permission state first — if denied, browser won't prompt again
+  if (navigator.permissions) {
+    const perm = await navigator.permissions.query({ name: 'geolocation' }).catch(() => null);
+    if (perm?.state === 'denied') {
+      document.getElementById('cafes-loading').style.display = 'none';
+      document.getElementById('cafes-cta').style.display = 'none';
+      document.getElementById('cafes-err-msg').textContent = 'Location blocked by your browser. Enable it in your browser settings, then tap Try Again.';
+      document.getElementById('cafes-error').style.display = 'block';
+      return;
+    }
+  }
+  showCafesLoading();
+  try {
+    const pos = await new Promise((res,rej) => navigator.geolocation.getCurrentPosition(res,rej,{enableHighAccuracy:true,timeout:12000}));
+    const { latitude:lat, longitude:lng } = pos.coords;
+    await displayCafes(lat, lng);
+  } catch (err) {
+    document.getElementById('cafes-loading').style.display = 'none';
+    const msg = err.code===1
+      ? 'Location blocked by your browser. Enable it in your browser settings, then tap Try Again.'
+      : (err.message||'Could not get your location. Try searching a city instead.');
+    document.getElementById('cafes-err-msg').textContent = msg;
+    document.getElementById('cafes-error').style.display = 'block';
+  }
+}
+
+async function findCafesByCity() {
+  const city = document.getElementById('cafes-city-input').value.trim();
+  if (!city) { toast('Enter a city name', 'info'); return; }
+  showCafesLoading();
+  try {
+    const { lat, lng } = await geocodeCity(city);
+    await displayCafes(lat, lng);
+  } catch (err) {
+    document.getElementById('cafes-loading').style.display = 'none';
+    document.getElementById('cafes-err-msg').textContent = err.message || 'Could not find that location.';
+    document.getElementById('cafes-error').style.display = 'block';
+  }
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// NBA CALENDAR
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const NBA_CDN = 'https://cdn.nba.com/static/json/liveData';
+
+let nbaSelectedDate = '';
+let nbaRefreshInterval = null;
+let gameModalRefreshInterval = null;
+let openGameId = null;
+let nbaGamesCache = {}; // gameId -> normalized event
+
+function nbaDateStr(date) {
+  return `${date.getFullYear()}${String(date.getMonth()+1).padStart(2,'0')}${String(date.getDate()).padStart(2,'0')}`;
+}
+function todayStr() { return nbaDateStr(new Date()); }
+function isToday(dateStr) { return dateStr === todayStr(); }
+
+// Parse NBA CDN clock "PT05M23.00S" -> "5:23"
+function parseNBAClock(gc) {
+  if (!gc) return '';
+  const m = gc.match(/PT(\d+)M([\d.]+)S/);
+  if (!m) return '';
+  return `${parseInt(m[1])}:${String(Math.floor(parseFloat(m[2]))).padStart(2,'0')}`;
+}
+
+// Convert NBA CDN game to a normalized event shape
+function normalizeNBAGame(g) {
+  const stateMap = {1:'pre', 2:'in', 3:'post'};
+  const state = stateMap[g.gameStatus] || 'pre';
+  return {
+    id: g.gameId,
+    _source: 'nba',
+    _raw: g,
+    date: g.gameTimeUTC,
+    statusText: g.gameStatusText,
+    status: { type: { state }, displayClock: parseNBAClock(g.gameClock), period: g.period||0 },
+    competitions: [{
+      competitors: [
+        {
+          homeAway: 'home',
+          team: { abbreviation: g.homeTeam?.teamTricode, displayName: `${g.homeTeam?.teamCity} ${g.homeTeam?.teamName}` },
+          score: String(g.homeTeam?.score ?? ''),
+          linescores: (g.homeTeam?.periods||[]).map(p=>({value:p.score}))
+        },
+        {
+          homeAway: 'away',
+          team: { abbreviation: g.awayTeam?.teamTricode, displayName: `${g.awayTeam?.teamCity} ${g.awayTeam?.teamName}` },
+          score: String(g.awayTeam?.score ?? ''),
+          linescores: (g.awayTeam?.periods||[]).map(p=>({value:p.score}))
+        }
+      ],
+      venue: { fullName: [g.arena?.arenaName, g.arena?.arenaCity].filter(Boolean).join(', ') },
+      broadcasts: []
+    }]
+  };
+}
+
+async function fetchNBALive() {
+  const r = await fetch(`${NBA_CDN}/scoreboard/todaysScoreboard_00.json?_=${Date.now()}`);
+  if (!r.ok) throw new Error('NBA CDN unavailable');
+  const data = await r.json();
+  return (data.scoreboard?.games || []).map(normalizeNBAGame);
+}
+
+async function fetchESPNDay(dateStr) {
+  const r = await fetch(`${ESPN_NBA}/scoreboard?dates=${dateStr}&_=${Date.now()}`);
+  if (!r.ok) throw new Error('ESPN unavailable');
+  const data = await r.json();
+  return (data.events || []).map(e => ({...e, _source:'espn'}));
+}
+
+async function fetchNBADay(dateStr) {
+  if (isToday(dateStr)) {
+    try { return await fetchNBALive(); } catch {}
+  }
+  return await fetchESPNDay(dateStr);
+}
+
+async function fetchGameDetail(gameId) {
+  const r = await fetch(`${ESPN_NBA}/summary?event=${gameId}&_=${Date.now()}`);
+  if (!r.ok) throw new Error('Could not load game details');
+  return await r.json();
+}
+
+function gameStatusLabel(event) {
+  const state = event.status?.type?.state;
+  const clock = event.status?.displayClock;
+  const period = event.status?.period || 0;
+  if (state === 'post') return 'Final';
+  if (state === 'in') {
+    const qtr = period <= 4 ? `Q${period}` : `OT${period-4}`;
+    return `${qtr} · ${clock}`;
+  }
+  if (event.statusText) return event.statusText;
+  return new Date(event.date).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+}
+
+function renderGameCard(event) {
+  const comp = event.competitions?.[0];
+  const home = comp?.competitors?.find(c=>c.homeAway==='home');
+  const away = comp?.competitors?.find(c=>c.homeAway==='away');
+  const state = event.status?.type?.state;
+  const isLive = state === 'in';
+  const isFinal = state === 'post';
+  const homeScore = parseInt(home?.score||'0');
+  const awayScore = parseInt(away?.score||'0');
+  const homeWin = isFinal && homeScore > awayScore;
+  const awayWin = isFinal && awayScore > homeScore;
+  const broadcast = comp?.broadcasts?.[0]?.names?.[0] || '';
+  const venue = comp?.venue?.fullName || '';
+  nbaGamesCache[event.id] = event;
+  return `
+    <div class="game-card${isLive?' game-live':''}" onclick="openGameModal('${event.id}')">
+      <div class="game-status-row">
+        <span class="game-status ${isLive?'status-live':isFinal?'status-final':'status-pre'}">${gameStatusLabel(event)}</span>
+        ${broadcast?`<span class="game-broadcast">${broadcast}</span>`:''}
+      </div>
+      <div class="game-matchup">
+        <div class="game-team">
+          <span class="team-name">${away?.team?.abbreviation||'?'}</span>
+          ${(isLive||isFinal)?`<span class="team-score${awayWin?' score-win':''}">${away?.score||''}</span>`:''}
+        </div>
+        <span class="game-at">@</span>
+        <div class="game-team">
+          <span class="team-name">${home?.team?.abbreviation||'?'}</span>
+          ${(isLive||isFinal)?`<span class="team-score${homeWin?' score-win':''}">${home?.score||''}</span>`:''}
+        </div>
+      </div>
+      ${venue?`<div class="game-venue">${venue}</div>`:''}
+    </div>`;
+}
+
+function renderNBACalendar(events) {
+  const cal = document.getElementById('releases-calendar');
+  if (!cal) return;
+  const hasLive = events.some(e=>e.status?.type?.state==='in');
+  const badge = document.getElementById('nba-live-badge');
+  if (badge) badge.style.display = hasLive ? 'inline-flex' : 'none';
+  const upd = document.getElementById('nba-updated');
+  if (upd) upd.textContent = `Updated ${new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit'})}`;
+  if (!events.length) {
+    cal.innerHTML = `<div class="empty-state"><span class="empty-icon">✦</span><h3>No games scheduled</h3><p>Check another date.</p></div>`;
+    return;
+  }
+  cal.innerHTML = `<div class="nba-grid">${events.map(renderGameCard).join('')}</div>`;
+}
+
+async function loadNBADay(dateStr) {
+  nbaSelectedDate = dateStr;
+  const cal = document.getElementById('releases-calendar');
+  if (cal) cal.innerHTML = `<div class="empty-state"><p>Loading games…</p></div>`;
+  document.querySelectorAll('.nba-date-pill').forEach(p=>p.classList.toggle('active',p.dataset.date===dateStr));
+  clearInterval(nbaRefreshInterval);
+  try {
+    const events = await fetchNBADay(dateStr);
+    renderNBACalendar(events);
+    // Always poll today every 20s; poll other dates every 30s only when live
+    const shouldPoll = isToday(dateStr) || events.some(e=>e.status?.type?.state==='in');
+    if (shouldPoll) {
+      nbaRefreshInterval = setInterval(async()=>{
+        const ev = await fetchNBADay(nbaSelectedDate).catch(()=>null);
+        if (ev) renderNBACalendar(ev);
+      }, isToday(dateStr) ? 20000 : 30000);
+    }
+  } catch {
+    if (cal) cal.innerHTML = `<div class="empty-state"><p>Could not load schedule. Check your connection.</p></div>`;
+  }
+}
+
+function initNBADatePills() {
+  const row = document.getElementById('nba-date-pills');
+  if (!row) return;
+  const today = new Date();
+  const pills = [];
+  for (let i = -1; i <= 5; i++) {
+    const d = new Date(today); d.setDate(today.getDate()+i);
+    const ds = nbaDateStr(d);
+    const label = i===-1?'Yesterday':i===0?'Today':i===1?'Tomorrow':d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+    pills.push(`<button class="filter-pill nba-date-pill" data-date="${ds}">${label}</button>`);
+  }
+  row.innerHTML = pills.join('');
+  row.querySelectorAll('.nba-date-pill').forEach(btn=>btn.addEventListener('click',()=>loadNBADay(btn.dataset.date)));
+  loadNBADay(nbaDateStr(today));
+}
+
+async function openGameModal(gameId) {
+  openGameId = gameId;
+  const modal = document.getElementById('game-modal');
+  const body  = document.getElementById('game-modal-body');
+  if (!modal||!body) return;
+  // Render immediately from cache if we have it
+  const cached = nbaGamesCache[gameId];
+  if (cached?._source === 'nba') {
+    renderNBAGameModal(body, cached);
+    modal.classList.add('open');
+  } else {
+    body.innerHTML = `<p style="text-align:center;padding:2rem 0;color:var(--txt3);">Loading…</p>`;
+    modal.classList.add('open');
+  }
+  await loadGameModal(gameId);
+  clearInterval(gameModalRefreshInterval);
+  gameModalRefreshInterval = setInterval(()=>loadGameModal(openGameId).catch(()=>{}), 15000);
+}
+
+async function loadGameModal(gameId) {
+  const body = document.getElementById('game-modal-body');
+  if (!body) return;
+  const cached = nbaGamesCache[gameId];
+  if (cached?._source === 'nba') {
+    // Re-fetch live CDN data to get latest scores
+    try {
+      const freshGames = await fetchNBALive();
+      const fresh = freshGames.find(g => g.id === gameId);
+      if (fresh) { nbaGamesCache[gameId] = fresh; renderNBAGameModal(body, fresh); return; }
+    } catch {}
+    renderNBAGameModal(body, cached);
+    return;
+  }
+  // ESPN game — fetch summary
+  try {
+    const data = await fetchGameDetail(gameId);
+    renderESPNGameModal(body, data);
+  } catch {
+    body.innerHTML = `<p style="color:var(--txt3);text-align:center;padding:1rem;">Could not load game details.</p>`;
+  }
+}
+
+function renderNBAGameModal(body, event) {
+  const g = event._raw;
+  const state = event.status?.type?.state;
+  const isLive = state === 'in';
+  const isFinal = state === 'post';
+  const period = event.status?.period || 0;
+  const clock = event.status?.displayClock || '';
+  const home = event.competitions[0].competitors.find(c=>c.homeAway==='home');
+  const away = event.competitions[0].competitors.find(c=>c.homeAway==='away');
+  const homeScore = home?.score || '';
+  const awayScore = away?.score || '';
+  const homeWin = isFinal && parseInt(homeScore) > parseInt(awayScore);
+  const awayWin = isFinal && parseInt(awayScore) > parseInt(homeScore);
+  let statusHtml = '';
+  if (isLive) {
+    const qtr = period<=4?`Q${period}`:`OT${period-4}`;
+    statusHtml = `<span class="game-status status-live">${qtr} · ${clock}</span>`;
+  } else if (isFinal) {
+    statusHtml = `<span class="game-status status-final">Final</span>`;
+  } else {
+    statusHtml = `<span class="game-status status-pre">${event.statusText||'Scheduled'}</span>`;
+  }
+  const homeLine = home?.linescores || [];
+  const awayLine = away?.linescores || [];
+  const qtrLabels = homeLine.map((_,i) => i<4 ? `Q${i+1}` : `OT${i-3}`);
+  const lineTable = homeLine.length ? `
+    <div class="linescore-wrap">
+      <table class="linescore-table">
+        <thead><tr><th></th>${qtrLabels.map(q=>`<th>${q}</th>`).join('')}<th>T</th></tr></thead>
+        <tbody>
+          <tr><td class="team-cell">${away?.team?.abbreviation||''}</td>${awayLine.map(v=>`<td>${v.value}</td>`).join('')}<td class="total-cell">${awayScore}</td></tr>
+          <tr><td class="team-cell">${home?.team?.abbreviation||''}</td>${homeLine.map(v=>`<td>${v.value}</td>`).join('')}<td class="total-cell">${homeScore}</td></tr>
+        </tbody>
+      </table>
+    </div>` : '';
+  const venue = event.competitions[0].venue?.fullName || '';
+  const inBonus = g?.homeTeam?.inBonus==='1' || g?.awayTeam?.inBonus==='1';
+  const bonusBadge = isLive && inBonus ? `<span class="game-status status-live" style="font-size:0.65rem;padding:0.15rem 0.5rem;margin-left:0.5rem;">Bonus</span>` : '';
+  body.innerHTML = `
+    <div style="text-align:center;margin-bottom:1rem;">${statusHtml}${bonusBadge}</div>
+    <div class="modal-matchup">
+      <div class="modal-team">
+        <div class="modal-team-full">${away?.team?.displayName||''}</div>
+        <div class="modal-team-abbr">${away?.team?.abbreviation||''}</div>
+        ${(isLive||isFinal)?`<div class="modal-team-score${awayWin?' score-win':''}">${awayScore}</div>`:''}
+      </div>
+      <div class="modal-vs">@</div>
+      <div class="modal-team">
+        <div class="modal-team-full">${home?.team?.displayName||''}</div>
+        <div class="modal-team-abbr">${home?.team?.abbreviation||''}</div>
+        ${(isLive||isFinal)?`<div class="modal-team-score${homeWin?' score-win':''}">${homeScore}</div>`:''}
+      </div>
+    </div>
+    ${lineTable}
+    <div class="game-info-rows">
+      ${venue?`<div class="game-info-row"><span class="gi-label">Venue</span><span>${venue}</span></div>`:''}
+      ${isLive?`<div class="game-info-row"><span class="gi-label">Updates</span><span>Live · auto-refreshing</span></div>`:''}
+    </div>`;
+}
+
+function renderESPNGameModal(body, data) {
+  const comp = data.header?.competitions?.[0];
+  if (!comp) { body.innerHTML='<p>No data available.</p>'; return; }
+  const home = comp.competitors?.find(c=>c.homeAway==='home');
+  const away = comp.competitors?.find(c=>c.homeAway==='away');
+  const state = comp.status?.type?.state;
+  const isLive = state==='in';
+  const isFinal = state==='post';
+  const period = comp.status?.period||0;
+  const clock = comp.status?.displayClock||'';
+  const homeScore = home?.score||'';
+  const awayScore = away?.score||'';
+  const homeWin = isFinal && parseInt(homeScore)>parseInt(awayScore);
+  const awayWin = isFinal && parseInt(awayScore)>parseInt(homeScore);
+  let statusHtml = '';
+  if (isLive) {
+    const qtr = period<=4?`Q${period}`:`OT${period-4}`;
+    statusHtml = `<span class="game-status status-live">${qtr} · ${clock}</span>`;
+  } else if (isFinal) {
+    statusHtml = `<span class="game-status status-final">Final</span>`;
+  } else {
+    const t = new Date(comp.date||'');
+    statusHtml = `<span class="game-status status-pre">${t.toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</span>`;
+  }
+  const homeLine = home?.linescores?.map(l=>l.value??'-')||[];
+  const awayLine = away?.linescores?.map(l=>l.value??'-')||[];
+  const qtrLabels = homeLine.map((_,i)=>i<4?`Q${i+1}`:`OT${i-3}`);
+  const lineTable = homeLine.length ? `
+    <div class="linescore-wrap">
+      <table class="linescore-table">
+        <thead><tr><th></th>${qtrLabels.map(q=>`<th>${q}</th>`).join('')}<th>T</th></tr></thead>
+        <tbody>
+          <tr><td class="team-cell">${away?.team?.abbreviation||''}</td>${awayLine.map(v=>`<td>${v}</td>`).join('')}<td class="total-cell">${awayScore}</td></tr>
+          <tr><td class="team-cell">${home?.team?.abbreviation||''}</td>${homeLine.map(v=>`<td>${v}</td>`).join('')}<td class="total-cell">${homeScore}</td></tr>
+        </tbody>
+      </table>
+    </div>` : '';
+  const venue = [data.gameInfo?.venue?.fullName, data.gameInfo?.venue?.address?.city].filter(Boolean).join(', ');
+  const broadcast = comp.broadcasts?.map(b=>b.media?.shortName||b.media?.name||'').filter(Boolean).join(', ')||'';
+  body.innerHTML = `
+    <div style="text-align:center;margin-bottom:1rem;">${statusHtml}</div>
+    <div class="modal-matchup">
+      <div class="modal-team">
+        <div class="modal-team-full">${away?.team?.displayName||''}</div>
+        <div class="modal-team-abbr">${away?.team?.abbreviation||''}</div>
+        ${(isLive||isFinal)?`<div class="modal-team-score${awayWin?' score-win':''}">${awayScore}</div>`:''}
+        <div class="modal-record">${away?.record?.[0]?.summary||''}</div>
+      </div>
+      <div class="modal-vs">@</div>
+      <div class="modal-team">
+        <div class="modal-team-full">${home?.team?.displayName||''}</div>
+        <div class="modal-team-abbr">${home?.team?.abbreviation||''}</div>
+        ${(isLive||isFinal)?`<div class="modal-team-score${homeWin?' score-win':''}">${homeScore}</div>`:''}
+        <div class="modal-record">${home?.record?.[0]?.summary||''}</div>
+      </div>
+    </div>
+    ${lineTable}
+    <div class="game-info-rows">
+      ${venue?`<div class="game-info-row"><span class="gi-label">Venue</span><span>${venue}</span></div>`:''}
+      ${broadcast?`<div class="game-info-row"><span class="gi-label">Watch</span><span>${broadcast}</span></div>`:''}
+    </div>`;
+}
+
+function initNBA() {
+  initNBADatePills();
+  document.getElementById('btn-refresh-nba')?.addEventListener('click', ()=>loadNBADay(nbaSelectedDate));
+  document.getElementById('btn-close-game')?.addEventListener('click', ()=>{
+    document.getElementById('game-modal')?.classList.remove('open');
+    clearInterval(gameModalRefreshInterval);
+    openGameId = null;
+  });
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// COMMUNITY
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const getCommunity  = () => JSON.parse(localStorage.getItem('bl_community')||'[]');
+const saveCommunity = a  => localStorage.setItem('bl_community',JSON.stringify(a));
+const getDisplayName = () => localStorage.getItem(`bl_display_${currentUser.id}`) || currentUser.name;
+
+function postToCommunity(brew) {
+  const posts = getCommunity();
+  posts.unshift({...brew, id:Date.now(), postedBy:getDisplayName(), postedAt:new Date().toISOString()});
+  if (posts.length>50) posts.length=50;
+  saveCommunity(posts); renderCommunity();
+}
+
+function saveCommunityBrew(post) {
+  const {postedBy,postedAt,...base} = post;
+  const favs = getFavs();
+  favs.unshift({...base, id:Date.now(), name:`${base.name} (shared)`, savedAt:new Date().toISOString()});
+  saveFavs(favs); renderFavourites(); renderBrewPreview();
+  toast(`Saved "${base.name}"!`, 'ok');
+}
+
+function renderCommunity() {
+  const el = document.getElementById('community-list');
+  if (!el) return;
+  const posts = getCommunity();
+  if (!posts.length) {
+    el.innerHTML=`<div class="empty-state"><span class="empty-icon">✦</span><h3>No shared brews yet</h3><p>Share yours from the Saved tab!</p></div>`;
+    return;
+  }
+  el.innerHTML = posts.map(post=>`
+    <div class="comm-card">
+      <div class="comm-author">${post.postedBy} · ${new Date(post.postedAt).toLocaleDateString()}</div>
+      <div class="bi-name" style="margin-bottom:0.35rem;">${post.name}</div>
+      <div class="bi-meta">${post.duration} &nbsp;·&nbsp; ${post.temp}${isNaN(post.temp)?'':'°C'} &nbsp;·&nbsp; ${post.grind}</div>
+      ${post.rating?`<div class="bi-stars" style="margin-bottom:0.35rem;">${starsStr(post.rating)}</div>`:''}
+      ${post.notes?`<div class="bi-notes" style="margin-bottom:0.6rem;">"${post.notes}"</div>`:''}
+      <div class="bi-actions">
+        <button class="btn btn-ghost btn-xs" data-cload>▶ Load</button>
+        <button class="btn btn-comm btn-xs" data-csave>+ Save</button>
+      </div>
+    </div>`).join('');
+  el.querySelectorAll('[data-cload]').forEach((btn,i)=>btn.addEventListener('click',()=>loadBrewToTimer(posts[i])));
+  el.querySelectorAll('[data-csave]').forEach((btn,i)=>btn.addEventListener('click',()=>saveCommunityBrew(posts[i])));
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// SHARE / IMPORT
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function openShareModal(brew) {
+  shareTarget = brew;
+  const url = `${location.origin}${location.pathname}#brew=${encode(brew)}`;
+  document.getElementById('share-link-text').textContent = url;
+  document.getElementById('share-modal').classList.add('open');
+}
+
+function checkForImport() {
+  const hash = location.hash;
+  if (!hash.startsWith('#brew=')) return;
+  const brew = decode(hash.slice(6));
+  if (!brew?.name) return;
+  importBrew = brew;
+  document.getElementById('import-preview').innerHTML = `
+    <div class="bpb-name">${brew.name}</div>
+    <div class="bpb-meta">Type: ${brew.presetName} · Time: ${brew.duration} · Temp: ${brew.temp}${isNaN(brew.temp)?'':'°C'}</div>
+    ${brew.grind!=='N/A'?`<div class="bpb-meta">Grind: ${brew.grind}</div>`:''}
+    ${brew.rating?`<div class="bpb-meta">Rating: ${starsStr(brew.rating)}</div>`:''}
+    ${brew.notes?`<div class="bpb-notes">"${brew.notes}"</div>`:''}`;
+  document.getElementById('import-modal').classList.add('open');
+  history.replaceState(null,'',location.pathname);
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// LOFI MUSIC — <audio> element streaming
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function initAudio() {
+  if (audioEl) return;
+  audioEl = new Audio();
+  audioEl.volume = 0.5;
+  audioEl.preload = 'none';
+
+  audioEl.addEventListener('playing', () => { audioPlaying = true;  updateMusicUI(); });
+  audioEl.addEventListener('pause',   () => { audioPlaying = false; updateMusicUI(); });
+  audioEl.addEventListener('ended',   () => { audioPlaying = false; updateMusicUI(); });
+  audioEl.addEventListener('error',   () => {
+    // Try next station automatically
+    stationIdx = (stationIdx+1) % LOFI_STATIONS.length;
+    audioEl.src = LOFI_STATIONS[stationIdx].url;
+    if (audioPlaying) audioEl.play().catch(()=>{ audioPlaying=false; updateMusicUI(); });
+    updateMusicUI();
+  });
+}
+
+// YouTube support
+let ytPlayer = null;
+let ytPlaying = false;
+let ytTrackName = '';
+let ytMode = false;
+let ytSeedId = '';
+
+function extractYouTubeId(url) {
+  const m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([^&\n?#]+)/);
+  return m ? m[1] : null;
+}
+
+function loadYouTubeAPI(cb) {
+  if (window.YT && window.YT.Player) { cb(); return; }
+  const prev = window.onYouTubeIframeAPIReady;
+  window.onYouTubeIframeAPIReady = () => { if (prev) prev(); cb(); };
+  if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
+    const s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(s);
+  }
+}
+
+function ytUpdateTrackName() {
+  try {
+    const d = ytPlayer?.getVideoData?.();
+    if (d?.title) { ytTrackName = d.title; updateMusicUI(); }
+  } catch {}
+}
+
+function playYouTube(videoId, name) {
+  ytMode = true;
+  ytSeedId = videoId;
+  ytTrackName = name || 'YouTube';
+  if (audioEl) { audioEl.pause(); audioPlaying = false; }
+
+  const onStateChange = (e) => {
+    ytPlaying = e.data === YT.PlayerState.PLAYING;
+    if (ytPlaying) setTimeout(ytUpdateTrackName, 800);
+    updateMusicUI();
+  };
+
+  loadYouTubeAPI(() => {
+    if (ytPlayer) {
+      // Load into radio playlist seeded by this video
+      ytPlayer.loadPlaylist({ listType: 'playlist', list: `RD${videoId}`, index: 0 });
+    } else {
+      ytPlayer = new YT.Player('yt-player', {
+        width: '1', height: '1',
+        videoId,
+        playerVars: { autoplay: 1, controls: 0, playsinline: 1, listType: 'playlist', list: `RD${videoId}` },
+        events: {
+          onReady: (e) => { e.target.playVideo(); },
+          onStateChange,
+          onError: () => toast('Could not play that YouTube video', 'info')
+        }
+      });
+    }
+  });
+  updateMusicUI();
+  document.getElementById('music-picker').style.display = 'none';
+}
+
+function exitYouTubeMode() {
+  ytMode = false;
+  if (ytPlayer) { try { ytPlayer.stopVideo(); } catch {} }
+  ytPlaying = false;
+  ytTrackName = '';
+  ytSeedId = '';
+}
+
+function updateMusicUI() {
+  const dot   = document.getElementById('music-dot');
+  const btn   = document.getElementById('btn-play-music');
+  const track = document.getElementById('music-track');
+  const wf    = document.getElementById('waveform');
+  const isPlaying = ytMode ? ytPlaying : audioPlaying;
+  if (dot)   dot.className   = 'music-dot' + (isPlaying ? ' live' : '');
+  if (btn)   btn.textContent = isPlaying ? '⏸' : '▶';
+  if (track) track.textContent = ytMode ? ytTrackName : LOFI_STATIONS[stationIdx].name;
+  if (wf)    wf.style.display  = isPlaying ? 'flex' : 'none';
+}
+
+function toggleMusic() {
+  if (ytMode) {
+    if (!ytPlayer) return;
+    if (ytPlaying) { ytPlayer.pauseVideo(); } else { ytPlayer.playVideo(); }
+    return;
+  }
+  initAudio();
+  if (audioPlaying) {
+    audioEl.pause();
+  } else {
+    if (!audioEl.src || audioEl.networkState === 3) {
+      audioEl.src = LOFI_STATIONS[stationIdx].url;
+    }
+    audioEl.play().catch(() => {
+      stationIdx = (stationIdx+1) % LOFI_STATIONS.length;
+      audioEl.src = LOFI_STATIONS[stationIdx].url;
+      audioEl.play().catch(() => toast('Could not load stream — try another', 'info'));
+    });
+  }
+}
+
+function switchStation(dir) {
+  if (ytMode && ytPlayer) {
+    if (dir > 0) ytPlayer.nextVideo();
+    else ytPlayer.previousVideo();
+    ytTrackName = 'Loading…';
+    updateMusicUI();
+    setTimeout(ytUpdateTrackName, 1200);
+    return;
+  }
+  exitYouTubeMode();
+  initAudio();
+  stationIdx = (stationIdx + dir + LOFI_STATIONS.length) % LOFI_STATIONS.length;
+  const was = audioPlaying;
+  audioEl.src = LOFI_STATIONS[stationIdx].url;
+  if (was) audioEl.play().catch(()=>{ audioPlaying=false; updateMusicUI(); });
+  updateMusicUI();
+}
+
+function playCustomAudio(url, name) {
+  // Detect YouTube
+  const ytId = extractYouTubeId(url);
+  if (ytId) { playYouTube(ytId, name || 'YouTube'); return; }
+  exitYouTubeMode();
+  initAudio();
+  const existingCustom = LOFI_STATIONS.findIndex(s => s.custom);
+  if (existingCustom >= 0) LOFI_STATIONS.splice(existingCustom, 1);
+  LOFI_STATIONS.unshift({ url, name, custom: true });
+  stationIdx = 0;
+  audioEl.src = url;
+  audioEl.play().catch(() => toast('Could not play that audio — try a direct stream URL', 'info'));
+  updateMusicUI();
+  document.getElementById('music-picker').style.display = 'none';
+}
+
+function initMusicPicker() {
+  const btn = document.getElementById('btn-add-music');
+  const picker = document.getElementById('music-picker');
+  if (!btn || !picker) return;
+
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    picker.style.display = picker.style.display === 'none' ? 'block' : 'none';
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!picker.contains(e.target) && e.target !== btn) {
+      picker.style.display = 'none';
+    }
+  });
+
+  document.getElementById('music-file-input')?.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    playCustomAudio(url, file.name.replace(/\.[^.]+$/, ''));
+    e.target.value = '';
+  });
+
+  document.getElementById('btn-add-url')?.addEventListener('click', () => {
+    const url = document.getElementById('music-url-input').value.trim();
+    if (!url) return;
+    playCustomAudio(url, 'Custom Stream');
+    document.getElementById('music-url-input').value = '';
+  });
+
+  document.getElementById('music-url-input')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('btn-add-url').click();
+  });
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// INIT APP
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function initApp() {
+  // User avatar
+  const av = document.getElementById('user-avatar');
+  const nl = document.getElementById('user-name-label');
+  if (av) { av.textContent = initials(currentUser.name); av.style.background = avatarColor(currentUser.name); }
+  if (nl) nl.textContent = currentUser.name;
+
+  // Username display field
+  const uinp = document.getElementById('username-input');
+  if (uinp) {
+    uinp.value = getDisplayName();
+    document.getElementById('btn-save-username')?.addEventListener('click', () => {
+      const v = uinp.value.trim();
+      if (v) { localStorage.setItem(`bl_display_${currentUser.id}`, v); toast('Display name saved!', 'ok', 1600); }
+    });
+  }
+
+  // Logout
+  document.getElementById('btn-logout')?.addEventListener('click', () => {
+    stopTimer(); clearSession(); currentUser = null; showAuth();
+  });
+
+  // Tabs
+  initTabs();
+
+  // Brew timer
+  renderBrewTypes(); selectPreset('pour-over'); initStars();
+
+  document.getElementById('btn-start')?.addEventListener('click', startTimer);
+  document.getElementById('btn-reset')?.addEventListener('click', () => {
+    const s = parseTime(document.getElementById('brew-duration').value) || BREW_PRESETS[selectedPreset].s;
+    resetTimer(s); toast('Reset', 'info', 1200);
+  });
+  document.getElementById('brew-duration')?.addEventListener('change', e => {
+    const s = parseTime(e.target.value); if (s>0) resetTimer(s);
+  });
+  document.getElementById('brew-temp')?.addEventListener('change', recalcBrewTime);
+  document.getElementById('brew-grind')?.addEventListener('change', recalcBrewTime);
+
+  document.getElementById('btn-save')?.addEventListener('click', saveBrew);
+
+  // Render data
+  renderFavourites(); renderBrewPreview(); renderCommunity();
+
+  // Cafes
+  document.getElementById('btn-find-cafes')?.addEventListener('click', findCafes);
+  document.getElementById('btn-retry-cafes')?.addEventListener('click', findCafes);
+  document.getElementById('btn-refresh-cafes')?.addEventListener('click', findCafes);
+  document.getElementById('btn-find-cafes-city')?.addEventListener('click', findCafesByCity);
+  document.getElementById('cafes-city-input')?.addEventListener('keydown', e => { if (e.key === 'Enter') findCafesByCity(); });
+
+  // NBA
+  initNBA();
+
+  // Music controls
+  document.getElementById('btn-play-music')?.addEventListener('click', toggleMusic);
+  document.getElementById('btn-next')?.addEventListener('click', () => switchStation(+1));
+  document.getElementById('btn-prev')?.addEventListener('click', () => switchStation(-1));
+  document.getElementById('vol-slider')?.addEventListener('input', e => {
+    initAudio(); audioEl.volume = +e.target.value / 100;
+  });
+  initMusicPicker();
+
+  // Community clear
+  document.getElementById('btn-clear-community')?.addEventListener('click', () => {
+    saveCommunity([]); renderCommunity(); toast('Board cleared','info',1500);
+  });
+
+  // Share modal
+  document.getElementById('btn-copy-link')?.addEventListener('click', () => {
+    const text = document.getElementById('share-link-text').textContent;
+    navigator.clipboard.writeText(text).then(()=>toast('Link copied!','ok')).catch(()=>toast('Select the link above','info',3000));
+  });
+  document.getElementById('btn-post-community')?.addEventListener('click', () => {
+    if (shareTarget) { postToCommunity(shareTarget); toast(`"${shareTarget.name}" posted!`,'ok'); }
+    document.getElementById('share-modal').classList.remove('open');
+  });
+  document.getElementById('btn-close-share')?.addEventListener('click', () => document.getElementById('share-modal').classList.remove('open'));
+
+  // Import modal
+  document.getElementById('btn-do-import')?.addEventListener('click', () => {
+    if (importBrew) {
+      const favs = getFavs();
+      favs.unshift({...importBrew, id:Date.now(), savedAt:new Date().toISOString()});
+      saveFavs(favs); renderFavourites(); renderBrewPreview();
+      toast(`"${importBrew.name}" saved!`,'ok');
+    }
+    document.getElementById('import-modal').classList.remove('open');
+    importBrew = null;
+  });
+  document.getElementById('btn-dismiss-import')?.addEventListener('click', () => {
+    document.getElementById('import-modal').classList.remove('open'); importBrew = null;
+  });
+
+  // Done modal
+  document.getElementById('btn-close-done')?.addEventListener('click', () => {
+    document.getElementById('done-modal').classList.remove('open'); resetTimer(timer.total);
+  });
+
+  // Close modals on backdrop click
+  ['share-modal','import-modal','done-modal'].forEach(id => {
+    document.getElementById(id)?.addEventListener('click', e => {
+      if (e.target.id === id) document.getElementById(id).classList.remove('open');
+    });
+  });
+
+  // Check for imported brew from URL hash
+  checkForImport();
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// BOOT
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+document.addEventListener('DOMContentLoaded', () => {
+  initAuthForms();
+  checkSession();
+});
+</script>
+</body>
+</html>
